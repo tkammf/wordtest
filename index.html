@@ -33,7 +33,9 @@
   .prompt { font-size: 1.45em; font-weight: 700; line-height: 1.3; }
   .hint { color: var(--muted); font-size: .9em; margin-top: 8px; }
   .answer { font-size: 1.25em; color: var(--bg1); font-weight: 700; margin-top: 14px; line-height: 1.35; }
-  .alt-hint { font-size: .6em; color: var(--muted); font-weight: 400; margin-top: 6px; }
+  .answer-multi { font-size: 1em; }
+  .answer-multi div { margin-top: 4px; }
+  .answer-multi div:first-child { margin-top: 0; }
   .row { display: flex; gap: 10px; }
   .row .btn { text-align: center; }
   .btn.ok { background: var(--ok); color: #fff; }
@@ -120,8 +122,13 @@ const SYNONYME = [
 ["contestant","candidate"],["entrepreneur","businessman / businesswoman"],["a refund","to pay back"],
 ["to blend","to mix"],["smart","sharp / elegant"],["unemployed","jobless / out of work"],
 ["spot","dot"],["to suit (steht dir)","to go with / to match"],
-["pharmacy","drug store"],["notice (BE)","resignation"],["harm","damage"],
-["to submit","to achieve"],["biscuit","cookie"],["dismiss","to fire"],["employer","boss"]
+["notice (BE)","resignation"],["harm","damage"],
+["to submit","to achieve"],["dismiss","to fire"],["employer","boss"],
+["shop (BE)","store (AE)"],["bookshop (BE)","bookstore (AE)"],["trolley (BE)","shopping cart (AE)"],
+["shop assistant (BE)","salesperson (AE)"],["carrier bag (BE)","shopping bag (AE)"],["zip (BE)","zipper (AE)"],
+["trousers (BE)","pants (AE)"],["pharmacy (BE)","drug store (AE)"],["waistcoat (BE)","vest (AE)"],
+["flexitime (BE)","flextime (AE)"],["biscuit (BE)","cookie (AE)"],
+["the dole / jobseeker's allowance (BE)","unemployment benefits (AE)"]
 ];
 
 const VERBMUSTER = [
@@ -265,12 +272,11 @@ function kopf(titel, offen, gesamt, resetFn) {
     <div class="progress"><div style="width:${pct}%"></div></div>`;
 }
 
-// Antwortstring mit " / "-Alternativen sauber darstellen: erste = Hauptantwort, Rest = "auch richtig"
+// Antwortstring mit " / "-Alternativen darstellen: bei mehreren Antworten alle gleichwertig zeigen
 function formatAntwort(text) {
   const teile = text.split(" / ");
-  const haupt = teile[0];
-  const rest = teile.slice(1);
-  return `${haupt}${rest.length ? `<div class="alt-hint">auch richtig: ${rest.join(", ")}</div>` : ""}`;
+  if (teile.length === 1) return `<div class="answer">${teile[0]}</div>`;
+  return `<div class="answer answer-multi">${teile.map(t => `<div>${t}</div>`).join("")}</div>`;
 }
 
 // --- Selbst-Abfrage-Modi (aufdecken + selbst bewerten) ---
@@ -302,7 +308,7 @@ function zeigeSelbst() {
     <div class="card">
       <div class="prompt">${m.frage(p)}</div>
       <div class="hint">${m.hinweis}</div>
-      ${runde.aufgedeckt ? `<div class="answer">${formatAntwort(m.antwort(p))}</div>` : ""}
+      ${runde.aufgedeckt ? formatAntwort(m.antwort(p)) : ""}
     </div>
     ${runde.aufgedeckt
       ? `<div class="row">
