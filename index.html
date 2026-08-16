@@ -499,6 +499,18 @@ function checkFreitext(text) {
   ];
 }
 
+const STELLENANZEIGE = `SUMMER JOB – SALES ASSISTANT
+
+We are looking for a sales assistant for our clothes shop, for July and August.
+
+Requirements:
+• friendly and reliable
+• available full-time in July and August
+• good at working in a team
+• some experience with customers preferred, but not required
+
+Interested? Please apply!`;
+
 function zeigeFreitext() {
   const kriterien = runde.geprueft ? checkFreitext(runde.eingabe) : [];
   const erfuellt = kriterien.filter(k => k.ok).length;
@@ -506,7 +518,8 @@ function zeigeFreitext() {
     <div class="top"><button onclick="zeigeMenu()">‹ Menü</button><span>📝 Freitext</span><span></span></div>
     <div class="card story-card">
       <div class="hint">Prüfungsaufgabe (Mini-Essay, 10 Punkte):</div>
-      <div class="prompt" style="font-size:1.05em;line-height:1.4;margin-top:4px">Schreib einen Bewerbungsbrief an eine Firma, bei der du im Sommer arbeiten möchtest. Du kennst den Namen der Personalverantwortlichen nicht. (ca. 80–120 Wörter)</div>
+      <div class="prompt" style="font-size:1.05em;line-height:1.4;margin-top:4px">Bewirb dich mit einem Brief auf diese Stellenanzeige. Du kennst den Namen der Personalverantwortlichen nicht. (ca. 80–120 Wörter)</div>
+      <div style="margin-top:12px;padding:12px;background:#eef0ff;border-radius:10px;font-size:.88em;line-height:1.5;white-space:pre-line;color:#2a2a3a;border:1px solid #d8dcff">${STELLENANZEIGE}</div>
       <textarea id="freitext-eingabe" ${runde.geprueft ? "disabled" : ""}
         placeholder="Dear Sir or Madam, …"
         style="width:100%;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:1.02em;font-family:inherit;min-height:180px;box-sizing:border-box;resize:vertical">${escapeHtml(runde.eingabe)}</textarea>
@@ -518,7 +531,7 @@ function zeigeFreitext() {
         <div class="hint" style="margin-top:12px">Das prüft nur die Form (Anrede, Aufbau, Gruss, Länge) – Inhalt und Grammatik bitte selbst mit der Musterlösung vergleichen:</div>
         <div style="margin-top:8px;padding:12px;background:#f4f4fa;border-radius:10px;font-size:.9em;line-height:1.5;white-space:pre-line;color:#333">Dear Sir or Madam,
 
-I am writing to apply for a summer job at your company. I would like to work for you because I am dedicated and I enjoy helping customers. I am good at working in a team and I am available from July to August.
+I am writing to apply for the position of sales assistant at your shop. I would like to work for you because I am dedicated and I enjoy helping customers. I am good at working in a team and I am available full-time in July and August.
 
 I am looking forward to hearing from you.
 
