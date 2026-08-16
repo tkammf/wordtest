@@ -254,6 +254,7 @@ function zeigeMenu() {
       <button onclick="startSelbst('vokabeln')">📖 Vokabeln <small>Deutsch → Englisch, ${VOKABELN.length} Wörter</small></button>
       <button onclick="startVerben()">⚙️ Verbmuster <small>Gerund oder Infinitiv? ${VERBMUSTER.length} Sätze – der grösste Punkteblock!</small></button>
       <button onclick="startSchreiben()">✍️ Sätze korrigieren <small>Textfeld wie in der Prüfung – Fehler finden, tippen, überprüfen</small></button>
+      <button onclick="startFreitext()">📝 Freitext: Bewerbungsbrief <small>Wie die 10-Punkte-Aufgabe – frei schreiben, dann Checkliste + Musterlösung</small></button>
       <button onclick="startSelbst('antonyme')">↔️ Antonyme <small>Das Gegenteil nennen, ${ANTONYME.length} Paare</small></button>
       <button onclick="startSelbst('synonyme')">🔗 Synonyme <small>Bedeutungsähnliche Wörter finden, ${SYNONYME.length} Paare</small></button>
       <button onclick="startSelbst('erklaeren')">💬 Erklären <small>«a person who …», ${ERKLAEREN.length} Wörter</small></button>
@@ -460,6 +461,74 @@ function zeigeSchreiben() {
            <button class="btn ok" onclick="schreibenWeiter(true)">✓ Weiter</button>
          </div>`
       : `<button class="btn neutral" onclick="pruefeSchreiben()">Überprüfen</button>`}`;
+}
+
+// --- Freitext: Bewerbungsbrief (echte Prüfungsaufgabe, Checkliste statt starrer Korrektur) ---
+function startFreitext() {
+  runde = { art: "freitext", geprueft: false, eingabe: "" };
+  zeigeFreitext();
+}
+
+function pruefeFreitext() {
+  const ta = document.getElementById("freitext-eingabe");
+  runde.eingabe = ta ? ta.value : "";
+  runde.geprueft = true;
+  zeigeFreitext();
+}
+
+function freitextNeu() {
+  runde.eingabe = "";
+  runde.geprueft = false;
+  zeigeFreitext();
+}
+
+function checkFreitext(text) {
+  const t = text.toLowerCase();
+  const hatSirMadam = t.includes("dear sir or madam") || t.includes("dear sir/madam") || t.includes("dear madam or sir");
+  const hatIAmWriting = t.includes("i am writing") || t.includes("i'm writing");
+  const hatLookingForward = t.includes("looking forward");
+  const hatFaithfully = t.includes("yours faithfully");
+  const hatSincerely = t.includes("yours sincerely");
+  const woerter = text.trim().split(/\s+/).filter(Boolean).length;
+  return [
+    { ok: hatSirMadam, txt: "«Dear Sir or Madam» – richtige Anrede, weil du den Namen nicht kennst" },
+    { ok: hatIAmWriting, txt: "«I am writing …» – klassischer Bewerbungs-Einstieg" },
+    { ok: hatLookingForward, txt: "«I am looking forward to hearing from you» – Schlusssatz vor dem Gruss" },
+    { ok: hatFaithfully && !hatSincerely, txt: "«Yours faithfully» (nicht «Yours sincerely» – der Name ist ja unbekannt)" },
+    { ok: woerter >= 60, txt: `Länge: ${woerter} Wörter (Ziel: ca. 80–120)` }
+  ];
+}
+
+function zeigeFreitext() {
+  const kriterien = runde.geprueft ? checkFreitext(runde.eingabe) : [];
+  const erfuellt = kriterien.filter(k => k.ok).length;
+  app.innerHTML = `
+    <div class="top"><button onclick="zeigeMenu()">‹ Menü</button><span>📝 Freitext</span><span></span></div>
+    <div class="card story-card">
+      <div class="hint">Prüfungsaufgabe (Mini-Essay, 10 Punkte):</div>
+      <div class="prompt" style="font-size:1.05em;line-height:1.4;margin-top:4px">Schreib einen Bewerbungsbrief an eine Firma, bei der du im Sommer arbeiten möchtest. Du kennst den Namen der Personalverantwortlichen nicht. (ca. 80–120 Wörter)</div>
+      <textarea id="freitext-eingabe" ${runde.geprueft ? "disabled" : ""}
+        placeholder="Dear Sir or Madam, …"
+        style="width:100%;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:1.02em;font-family:inherit;min-height:180px;box-sizing:border-box;resize:vertical">${escapeHtml(runde.eingabe)}</textarea>
+      ${runde.geprueft ? `
+        <div style="margin-top:14px">
+          <div class="feedback good" style="margin-bottom:4px">${erfuellt} von ${kriterien.length} Formkriterien erfüllt</div>
+          ${kriterien.map(k => `<div style="padding:3px 0;font-size:.92em">${k.ok ? "✅" : "⬜️"} ${k.txt}</div>`).join("")}
+        </div>
+        <div class="hint" style="margin-top:12px">Das prüft nur die Form (Anrede, Aufbau, Gruss, Länge) – Inhalt und Grammatik bitte selbst mit der Musterlösung vergleichen:</div>
+        <div style="margin-top:8px;padding:12px;background:#f4f4fa;border-radius:10px;font-size:.9em;line-height:1.5;white-space:pre-line;color:#333">Dear Sir or Madam,
+
+I am writing to apply for a summer job at your company. I would like to work for you because I am dedicated and I enjoy helping customers. I am good at working in a team and I am available from July to August.
+
+I am looking forward to hearing from you.
+
+Yours faithfully,
+[Name]</div>
+      ` : ""}
+    </div>
+    ${runde.geprueft
+      ? `<button class="btn neutral" onclick="freitextNeu()">🔁 Neu schreiben</button>`
+      : `<button class="btn neutral" onclick="pruefeFreitext()">Überprüfen</button>`}`;
 }
 
 // --- Geschichte (Birkenbihl) ---
