@@ -75,7 +75,8 @@ const VOKABELN = [
 ["knock off (BE)","Feierabend machen"],["manage","leiten"],["foreman","Vorarbeiter"],["co-worker","(Arbeits-)Kollege/Kollegin"],
 ["white-collar","Angestellten-"],["blue-collar","Arbeiter-"],["dismiss","entlassen"],
 ["lay off","vorübergehend entlassen, auf Kurzarbeit setzen"],["the dole (BE)","Arbeitslosenunterstützung (ugs., veraltend – «to be on the dole»)"],
-["jobseeker's allowance (BE)","Arbeitslosenunterstützung (heutiger offizieller GB-Begriff)"],["unemployment benefits (AE)","Arbeitslosenunterstützung (allgemeiner/amerikanischer Begriff)"],
+["jobseeker's allowance (BE)","Arbeitslosenunterstützung (heutiger offizieller GB-Begriff)"],["unemployment benefit (BE)","Arbeitslosenunterstützung (britisch, Einzahl)"],
+["unemployment benefits (AE)","Arbeitslosenunterstützung (allgemeiner/amerikanischer Begriff)"],
 ["resign","kündigen"],["resignation","Kündigung (durch Arbeitnehmer:in)"],["regulation","Vorschrift"],
 ["hazard","Gefahr, Risiko"],["harm","Schaden"],["reward (v)","belohnen"],["reward (n)","Belohnung"],
 ["perk","Vergünstigung, freiwillige Leistung"],["distribute","verteilen"],["increase (v)","erhöhen"],
@@ -107,7 +108,8 @@ const ANTONYME = [
 ["to go up","to go down / to drop"],["including","excluding"],["to buy","to sell"],["to purchase","to sell"],
 ["open","closed / shut"],["to set up","to close down"],["tight","loose"],["large","small"],
 ["fashionable","old-fashioned"],["the latest","old-fashioned"],["to put on","to take off"],
-["to do up","to undo"],["to zip up","to undo"],["poor (quality)","satisfactory / good"]
+["to do up","to undo"],["to zip up","to undo"],["poor (quality)","satisfactory / good"],
+["to reward","to punish"]
 ];
 
 const SYNONYME = [
@@ -117,7 +119,9 @@ const SYNONYME = [
 ["customer","client"],["colleague","co-worker"],["staff","personnel / workforce"],
 ["contestant","candidate"],["entrepreneur","businessman / businesswoman"],["a refund","to pay back"],
 ["to blend","to mix"],["smart","sharp / elegant"],["unemployed","jobless / out of work"],
-["spot","dot"],["to suit (steht dir)","to go with / to match"]
+["spot","dot"],["to suit (steht dir)","to go with / to match"],
+["pharmacy","drug store"],["notice (BE)","resignation"],["harm","damage"],
+["to submit","to achieve"],["biscuit","cookie"],["dismiss","to fire"],["employer","boss"]
 ];
 
 const VERBMUSTER = [
@@ -226,7 +230,7 @@ function zeigeMenu() {
   stopAudio();
   app.innerHTML = `
     <h1>🎯 Maximas Wordtest</h1>
-    <p class="sub">English File 8 · die 87 Lernwörter</p>
+    <p class="sub">English File 8 · ${VOKABELN.length} Lernwörter aus Quizlet</p>
     <div class="menu">
       <button onclick="startSelbst('vokabeln')">📖 Vokabeln <small>Deutsch → Englisch, ${VOKABELN.length} Wörter</small></button>
       <button onclick="startVerben()">⚙️ Verbmuster <small>Gerund oder Infinitiv? ${VERBMUSTER.length} Sätze – der grösste Punkteblock!</small></button>
@@ -238,7 +242,8 @@ function zeigeMenu() {
     </div>
     <p class="sub" style="margin-top:16px">Falsche Antworten kommen automatisch nochmal 💪</p>
     ${bekannt.size > 0 ? `<button class="btn" style="text-align:center;font-size:.95em;opacity:.85"
-      onclick="resetBekannt()">🔄 Weggeklickte Wörter zurücksetzen (${bekannt.size})</button>` : ""}`;
+      onclick="resetBekannt()">🔄 Weggeklickte Wörter zurücksetzen (${bekannt.size})</button>` : ""}
+    <p class="sub" style="margin-top:20px;font-size:.75em;opacity:.7">ℹ️ Falsch beantwortete Karten kommen automatisch 3 Karten später wieder – bis sie zweimal hintereinander sitzen.</p>`;
 }
 
 function resetBekannt() {
