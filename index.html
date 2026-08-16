@@ -33,6 +33,7 @@
   .prompt { font-size: 1.45em; font-weight: 700; line-height: 1.3; }
   .hint { color: var(--muted); font-size: .9em; margin-top: 8px; }
   .answer { font-size: 1.25em; color: var(--bg1); font-weight: 700; margin-top: 14px; line-height: 1.35; }
+  .alt-hint { font-size: .6em; color: var(--muted); font-weight: 400; margin-top: 6px; }
   .row { display: flex; gap: 10px; }
   .row .btn { text-align: center; }
   .btn.ok { background: var(--ok); color: #fff; }
@@ -73,8 +74,8 @@ const VOKABELN = [
 ["working (adj)","Arbeits-, die Arbeit betreffend"],["labour market","Arbeitsmarkt"],["flexitime","gleitende Arbeitszeit"],
 ["knock off (BE)","Feierabend machen"],["manage","leiten"],["foreman","Vorarbeiter"],["co-worker","(Arbeits-)Kollege/Kollegin"],
 ["white-collar","Angestellten-"],["blue-collar","Arbeiter-"],["dismiss","entlassen"],
-["lay off","vorübergehend entlassen, auf Kurzarbeit setzen"],["the dole (BE)","Arbeitslosenunterstützung (ugs.)"],
-["jobseeker's allowance (BE)","Arbeitslosenunterstützung"],["unemployment benefits","Arbeitslosenunterstützung"],
+["lay off","vorübergehend entlassen, auf Kurzarbeit setzen"],["the dole (BE)","Arbeitslosenunterstützung (ugs., veraltend – «to be on the dole»)"],
+["jobseeker's allowance (BE)","Arbeitslosenunterstützung (heutiger offizieller GB-Begriff)"],["unemployment benefits (AE)","Arbeitslosenunterstützung (allgemeiner/amerikanischer Begriff)"],
 ["resign","kündigen"],["resignation","Kündigung (durch Arbeitnehmer:in)"],["regulation","Vorschrift"],
 ["hazard","Gefahr, Risiko"],["harm","Schaden"],["reward (v)","belohnen"],["reward (n)","Belohnung"],
 ["perk","Vergünstigung, freiwillige Leistung"],["distribute","verteilen"],["increase (v)","erhöhen"],
@@ -98,14 +99,25 @@ const VOKABELN = [
 ];
 
 const ANTONYME = [
-["to employ","to fire"],["to hire","to fire / to sack"],["temporary","permanent"],["compliment","insult"],
+["to employ","to fire / to sack / to dismiss"],["to hire","to fire / to lay off"],["temporary","permanent"],["compliment","insult"],
 ["to borrow","to lend"],["floor","ceiling"],["to forbid","to allow"],["dark","bright"],
-["punishment","reward"],["to fail","to pass"],["city centre","suburbs"],["success","failure"],
-["employer","employee"],["employed","unemployed"],["full-time","part-time"],["junior","senior"],
-["white-collar","blue-collar"],["expensive","cheap"],["to raise (prices)","to lower"],["to go up","to go down"],
-["including","excluding"],["to buy","to sell"],["open","closed / shut"],["to set up","to close down"],
-["tight","loose"],["large","small"],["fashionable","old-fashioned"],["to put on","to take off"],
-["to do up","to undo"],["poor (quality)","satisfactory / good"]
+["punishment","reward"],["to fail","to pass / to succeed"],["city centre","suburbs"],["success","failure"],
+["employer","employee"],["employed","unemployed / jobless / out of work"],["full-time","part-time"],["junior","senior"],
+["white-collar","blue-collar"],["expensive","cheap"],["dear","cheap"],["to raise (prices)","to lower"],["to put up (prices)","to lower"],
+["to go up","to go down / to drop"],["including","excluding"],["to buy","to sell"],["to purchase","to sell"],
+["open","closed / shut"],["to set up","to close down"],["tight","loose"],["large","small"],
+["fashionable","old-fashioned"],["the latest","old-fashioned"],["to put on","to take off"],
+["to do up","to undo"],["to zip up","to undo"],["poor (quality)","satisfactory / good"]
+];
+
+const SYNONYME = [
+["to sack","to fire / to dismiss / to lay off"],["salary","wage / pay"],["employment","job"],
+["to run (a company)","to manage"],["item","article"],["to respond","to reply / to answer"],
+["gadget","device"],["economical","thrifty"],["valuable","precious"],["to purchase","to buy"],
+["customer","client"],["colleague","co-worker"],["staff","personnel / workforce"],
+["contestant","candidate"],["entrepreneur","businessman / businesswoman"],["a refund","to pay back"],
+["to blend","to mix"],["smart","sharp / elegant"],["unemployed","jobless / out of work"],
+["spot","dot"],["to suit (steht dir)","to go with / to match"]
 ];
 
 const VERBMUSTER = [
@@ -174,7 +186,7 @@ const GESCHICHTE = [
 ["One-day | a | TV | team | arrived: | \"**We're** | **here** | **to-tell** | **you** | **about** | the | **labour market** – | tonight | we | **broadcast** | a | **report** | about | summer | jobs.\"",
  "Eines-Tages | ein | TV- | Team | kam-an: | «**Wir-sind** | **hier** | **zu-erzählen** | **Ihnen** | **über** | den | **Arbeits-Markt** – | heute-Abend | wir | **senden** | einen | **Bericht** | über | Sommer- | Jobs.»"],
 ["\"Some | people | **claim** | that | you | **dismiss** | workers | or | **lay them off**.\" | – The | boss | **denied** | it: | \"Nobody | here | is | on | **the dole**, | nobody | needs | **jobseeker's allowance** | or | **unemployment benefits**!\"",
- "«Manche | Leute | **behaupten**, | dass | ihr | **entlasst** | Arbeiter | oder | **vorübergehend-entlasst-sie**.» | – Der | Chef | **bestritt** | es: | «Niemand | hier | ist | auf | **Arbeitslosen-Unterstützung** (ugs.), | niemand | braucht | **Arbeitslosen-Unterstützung** (BE) | oder | **Arbeitslosen-Unterstützung**!»"],
+ "«Manche | Leute | **behaupten**, | dass | ihr | **entlasst** | Arbeiter | oder | **vorübergehend-entlasst-sie**.» | – Der | Chef | **bestritt** | es: | «Niemand | hier | ist | auf | **Arbeitslosen-Unterstützung** (ugs.), | niemand | braucht | **Arbeitslosen-Unterstützung** (offiziell) | oder | **Arbeitslosen-Unterstützung** (allgemein)!»"],
 ["\"The | management | was | **unanimous**: | we | **rewarded** | the | team, | we | **increased** | the | salaries – | everybody | got | a | **rise**, | and | we | **distribute** | part | of | the | profit.\"",
  "«Die | Geschäftsleitung | war | **einstimmig**: | wir | **belohnten** | das | Team, | wir | **erhöhten** | die | Gehälter – | jeder | bekam | eine | **Gehalts-Erhöhung**, | und | wir | **verteilen** | (einen) Teil | von | dem | Gewinn.»"],
 ["That | week | there-was | a | big | sale, | because | the | old | shop | next-door | **closed down**: | a | **price reduction** | on | everything!",
@@ -219,6 +231,7 @@ function zeigeMenu() {
       <button onclick="startSelbst('vokabeln')">📖 Vokabeln <small>Deutsch → Englisch, ${VOKABELN.length} Wörter</small></button>
       <button onclick="startVerben()">⚙️ Verbmuster <small>Gerund oder Infinitiv? ${VERBMUSTER.length} Sätze – der grösste Punkteblock!</small></button>
       <button onclick="startSelbst('antonyme')">↔️ Antonyme <small>Das Gegenteil nennen, ${ANTONYME.length} Paare</small></button>
+      <button onclick="startSelbst('synonyme')">🔗 Synonyme <small>Bedeutungsähnliche Wörter finden, ${SYNONYME.length} Paare</small></button>
       <button onclick="startSelbst('erklaeren')">💬 Erklären <small>«a person who …», ${ERKLAEREN.length} Wörter</small></button>
       <button onclick="startGeschichte()">📚 Geschichte <small>Birkenbihl: Wort unter Wort, Deutsch ein-/ausblendbar</small></button>
       <button onclick="startEndlos()">🎧 Endlos hören <small>Die ganze Geschichte in Dauerschleife – zum Nebenbei-Hören</small></button>
@@ -236,34 +249,55 @@ function resetBekannt() {
   }
 }
 
-function kopf(titel, offen, gesamt) {
+function kopf(titel, offen, gesamt, resetFn) {
   const pct = Math.round(100 * (gesamt - offen) / gesamt);
+  const resetBtn = resetFn
+    ? `<button onclick="${resetFn}" title="Neu starten" style="background:none;border:none;color:#fff;font-size:1.3em;padding:0 4px;line-height:1">↺</button>`
+    : "";
   return `
-    <div class="top"><button onclick="zeigeMenu()">‹ Menü</button><span>${titel}</span><span>${gesamt - offen}/${gesamt}</span></div>
+    <div class="top"><button onclick="zeigeMenu()">‹ Menü</button><span>${titel}</span>
+      <span style="display:flex;align-items:center;gap:8px">${resetBtn}${gesamt - offen}/${gesamt}</span></div>
     <div class="progress"><div style="width:${pct}%"></div></div>`;
+}
+
+// Antwortstring mit " / "-Alternativen sauber darstellen: erste = Hauptantwort, Rest = "auch richtig"
+function formatAntwort(text) {
+  const teile = text.split(" / ");
+  const haupt = teile[0];
+  const rest = teile.slice(1);
+  return `${haupt}${rest.length ? `<div class="alt-hint">auch richtig: ${rest.join(", ")}</div>` : ""}`;
 }
 
 // --- Selbst-Abfrage-Modi (aufdecken + selbst bewerten) ---
 const MODI = {
   vokabeln:  { titel: "📖 Vokabeln",  frage: p => p[1], antwort: p => p[0], hinweis: "Wie heisst das auf Englisch?" },
   antonyme:  { titel: "↔️ Antonyme",  frage: p => p[0], antwort: p => p[1], hinweis: "Was ist das Gegenteil?" },
+  synonyme:  { titel: "🔗 Synonyme",  frage: p => p[0], antwort: p => p[1], hinweis: "Was ist ein bedeutungsähnliches Wort?" },
   erklaeren: { titel: "💬 Erklären",  frage: p => p[0], antwort: p => p[1], hinweis: "Erkläre auf Englisch – dann vergleichen" }
 };
+const MODI_DATEN = { vokabeln: VOKABELN, antonyme: ANTONYME, synonyme: SYNONYME, erklaeren: ERKLAEREN };
 
 function startSelbst(art) {
-  const daten = art === "vokabeln" ? VOKABELN : art === "antonyme" ? ANTONYME : ERKLAEREN;
-  runde = { art, stapel: mischen(daten), gesamt: daten.length, fehler: 0, aufgedeckt: false };
+  const daten = MODI_DATEN[art];
+  runde = { art, daten, stapel: mischen(daten), gesamt: daten.length, fehler: 0, aufgedeckt: false };
+  zeigeSelbst();
+}
+
+function resetSelbst() {
+  runde.stapel = mischen(runde.daten);
+  runde.fehler = 0;
+  runde.aufgedeckt = false;
   zeigeSelbst();
 }
 
 function zeigeSelbst() {
   if (!runde.stapel.length) return zeigeErgebnis();
   const m = MODI[runde.art], p = runde.stapel[0];
-  app.innerHTML = kopf(m.titel, runde.stapel.length, runde.gesamt) + `
+  app.innerHTML = kopf(m.titel, runde.stapel.length, runde.gesamt, "resetSelbst()") + `
     <div class="card">
       <div class="prompt">${m.frage(p)}</div>
       <div class="hint">${m.hinweis}</div>
-      ${runde.aufgedeckt ? `<div class="answer">${m.antwort(p)}</div>` : ""}
+      ${runde.aufgedeckt ? `<div class="answer">${formatAntwort(m.antwort(p))}</div>` : ""}
     </div>
     ${runde.aufgedeckt
       ? `<div class="row">
@@ -285,7 +319,15 @@ function bewerte(richtig) {
 
 // --- Verbmuster (auto-korrigiert, 2 Auswahlknöpfe) ---
 function startVerben() {
-  runde = { art: "verben", stapel: mischen(VERBMUSTER), gesamt: VERBMUSTER.length, fehler: 0, gewaehlt: null };
+  runde = { art: "verben", daten: VERBMUSTER, stapel: mischen(VERBMUSTER), gesamt: VERBMUSTER.length, fehler: 0, gewaehlt: null };
+  zeigeVerben();
+}
+
+function resetVerben() {
+  runde.stapel = mischen(runde.daten);
+  runde.fehler = 0;
+  runde.gewaehlt = null;
+  runde.optionen = undefined;
   zeigeVerben();
 }
 
@@ -294,7 +336,7 @@ function zeigeVerben() {
   const [satz, verb, richtig, falsch] = runde.stapel[0];
   if (runde.optionen === undefined || runde.gewaehlt === null) runde.optionen = mischen([richtig, falsch]);
   const fertig = runde.gewaehlt !== null && runde.gewaehlt !== undefined;
-  app.innerHTML = kopf("⚙️ Verbmuster", runde.stapel.length, runde.gesamt) + `
+  app.innerHTML = kopf("⚙️ Verbmuster", runde.stapel.length, runde.gesamt, "resetVerben()") + `
     <div class="card">
       <div class="prompt">${satz.replace("___", "<u>____</u>")}</div>
       <div class="hint">(${verb})</div>
@@ -404,13 +446,18 @@ function toggleEndlos() {
   zeigeEndlos();
 }
 
+function resetEndlos() {
+  endlos.satz = 0;
+  if (endlos.laeuft) spieleEndlos(); else zeigeEndlos();
+}
+
 function zeigeEndlos() {
   const [en, de] = GESCHICHTE[endlos.satz];
   const eu = en.split("|").map(s => s.trim());
   const du = de.split("|").map(s => s.trim());
   const paare = eu.map((e, i) =>
     `<span class="unit">${einheit(e, false)}${einheit(du[i] || "", true)}</span>`).join("");
-  app.innerHTML = kopf("🎧 Endlos hören", GESCHICHTE.length - endlos.satz - 1, GESCHICHTE.length) + `
+  app.innerHTML = kopf("🎧 Endlos hören", GESCHICHTE.length - endlos.satz - 1, GESCHICHTE.length, "resetEndlos()") + `
     <div class="card story-card">
       <div class="units">${paare}</div>
       <div class="hint" style="margin-top:auto">läuft in Dauerschleife – Satz ${endlos.satz + 1} von ${GESCHICHTE.length} 🔁</div>
@@ -437,6 +484,12 @@ function schluessel(text) {
   return text.replace(/\*\*/g, "").toLowerCase().replace(/[^a-zäöü' -]/g, "").trim();
 }
 
+function resetGeschichte() {
+  stopAudio();
+  geschichte.satz = 0;
+  zeigeGeschichte();
+}
+
 function zeigeGeschichte() {
   const [en, de] = GESCHICHTE[geschichte.satz];
   const eu = en.split("|").map(s => s.trim());
@@ -444,7 +497,7 @@ function zeigeGeschichte() {
   satzSchluessel = eu.map(schluessel);
   const paare = eu.map((e, i) =>
     `<span class="unit${bekannt.has(satzSchluessel[i]) ? " bekannt" : ""}" onclick="toggleWort(${i})">${einheit(e, false)}${einheit(du[i] || "", true)}</span>`).join("");
-  app.innerHTML = kopf("📚 Geschichte", GESCHICHTE.length - geschichte.satz - 1, GESCHICHTE.length) + `
+  app.innerHTML = kopf("📚 Geschichte", GESCHICHTE.length - geschichte.satz - 1, GESCHICHTE.length, "resetGeschichte()") + `
     <div class="card story-card ${geschichte.deSichtbar ? "" : "de-aus"}">
       <div class="units">${paare}</div>
       <div class="hint" style="margin-top:auto">Wort antippen = kenn ich schon (Übersetzung weg)</div>
