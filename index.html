@@ -231,6 +231,18 @@ function mischen(a) {
   return a;
 }
 
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function normalisiere(s) {
+  return s.toLowerCase()
+    .replace(/[""]/g, '"').replace(/['']/g, "'")
+    .replace(/[.!?]+$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function zeigeMenu() {
   runde = null;
   endlos.laeuft = false;
@@ -241,6 +253,7 @@ function zeigeMenu() {
     <div class="menu">
       <button onclick="startSelbst('vokabeln')">📖 Vokabeln <small>Deutsch → Englisch, ${VOKABELN.length} Wörter</small></button>
       <button onclick="startVerben()">⚙️ Verbmuster <small>Gerund oder Infinitiv? ${VERBMUSTER.length} Sätze – der grösste Punkteblock!</small></button>
+      <button onclick="startSchreiben()">✍️ Sätze korrigieren <small>Textfeld wie in der Prüfung – Fehler finden, tippen, überprüfen</small></button>
       <button onclick="startSelbst('antonyme')">↔️ Antonyme <small>Das Gegenteil nennen, ${ANTONYME.length} Paare</small></button>
       <button onclick="startSelbst('synonyme')">🔗 Synonyme <small>Bedeutungsähnliche Wörter finden, ${SYNONYME.length} Paare</small></button>
       <button onclick="startSelbst('erklaeren')">💬 Erklären <small>«a person who …», ${ERKLAEREN.length} Wörter</small></button>
@@ -377,6 +390,76 @@ function verbenWeiter() {
   runde.gewaehlt = null;
   runde.optionen = undefined;
   zeigeVerben();
+}
+
+// --- Sätze korrigieren (Textfeld + Überprüfung, wie in der echten Prüfung) ---
+function startSchreiben() {
+  runde = { art: "schreiben", daten: VERBMUSTER, stapel: mischen(VERBMUSTER), gesamt: VERBMUSTER.length, fehler: 0, geprueft: false, eingabe: "" };
+  zeigeSchreiben();
+}
+
+function resetSchreiben() {
+  runde.stapel = mischen(runde.daten);
+  runde.fehler = 0;
+  runde.geprueft = false;
+  runde.eingabe = "";
+  zeigeSchreiben();
+}
+
+function pruefeSchreiben() {
+  const ta = document.getElementById("schreib-eingabe");
+  runde.eingabe = ta ? ta.value : "";
+  runde.geprueft = true;
+  zeigeSchreiben();
+}
+
+function schreibenWeiter(richtig) {
+  const item = runde.stapel.shift();
+  if (!richtig) {
+    runde.fehler++;
+    runde.stapel.splice(Math.min(3, runde.stapel.length), 0, item);
+  }
+  runde.geprueft = false;
+  runde.eingabe = "";
+  zeigeSchreiben();
+}
+
+function zeigeSchreiben() {
+  if (!runde.stapel.length) return zeigeErgebnis();
+  const [satz, verb, richtig, falsch] = runde.stapel[0];
+  const fehlerhaft = satz.replace("___", `<u>${falsch}</u>`);
+  const modell = satz.replace("___", richtig);
+  let bewertung = null;
+  if (runde.geprueft) {
+    const norm = normalisiere(runde.eingabe);
+    const enthaeltRichtig = norm.includes(richtig.toLowerCase());
+    if (norm === normalisiere(modell)) bewertung = "perfekt";
+    else if (enthaeltRichtig) bewertung = "verbform-ok";
+    else bewertung = "falsch";
+  }
+  app.innerHTML = kopf("✍️ Sätze korrigieren", runde.stapel.length, runde.gesamt, "resetSchreiben()") + `
+    <div class="card" style="text-align:left">
+      <div class="hint">Dieser Satz hat einen Fehler – schreib ihn richtig auf:</div>
+      <div class="prompt" style="font-size:1.15em;margin-top:6px">${fehlerhaft}</div>
+      <div class="hint">(${verb})</div>
+      <textarea id="schreib-eingabe" ${runde.geprueft ? "disabled" : ""}
+        placeholder="Korrigierten Satz hier eintippen…"
+        style="width:100%;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:1.05em;font-family:inherit;min-height:70px;box-sizing:border-box;resize:vertical">${escapeHtml(runde.eingabe)}</textarea>
+      ${runde.geprueft ? `
+        <div class="feedback ${bewertung === "falsch" ? "oops" : "good"}" style="margin-top:10px">
+          ${bewertung === "perfekt" ? "✓ Perfekt, genau richtig!"
+            : bewertung === "verbform-ok" ? "✓ Verbform stimmt! (Rest evtl. anders formuliert – zählt trotzdem)"
+            : "✗ Die Verbform stimmt noch nicht."}
+        </div>
+        <div class="answer" style="font-size: 1em; margin-top: 8px;">Musterlösung: ${modell}</div>
+      ` : ""}
+    </div>
+    ${runde.geprueft
+      ? `<div class="row">
+           <button class="btn bad" onclick="schreibenWeiter(false)">✗ Nochmal üben</button>
+           <button class="btn ok" onclick="schreibenWeiter(true)">✓ Weiter</button>
+         </div>`
+      : `<button class="btn neutral" onclick="pruefeSchreiben()">Überprüfen</button>`}`;
 }
 
 // --- Geschichte (Birkenbihl) ---
@@ -540,7 +623,7 @@ function zeigeErgebnis() {
       <div class="prompt">Runde geschafft!</div>
       <div class="result-note">${note}</div>
     </div>
-    <button class="btn neutral" onclick="${runde.art === "verben" ? "startVerben()" : `startSelbst('${runde.art}')`}">🔁 Nochmal</button>
+    <button class="btn neutral" onclick="${runde.art === "verben" ? "startVerben()" : runde.art === "schreiben" ? "startSchreiben()" : `startSelbst('${runde.art}')`}">🔁 Nochmal</button>
     <button class="btn" onclick="zeigeMenu()">‹ Zurück zum Menü</button>`;
 }
 
