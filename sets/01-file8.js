@@ -1,0 +1,166 @@
+// Lernset 1: English File 8 (Prüfung vom August 2026)
+(function () {
+"use strict";
+const VOKABELN = [
+["vacancy","freie Stelle"],["requirement","Anforderung, Erfordernis"],["to submit","einreichen"],
+["working (adj)","Arbeits-, die Arbeit betreffend"],["labour market","Arbeitsmarkt"],["flexitime","gleitende Arbeitszeit"],
+["knock off (BE)","Feierabend machen"],["manage","leiten"],["foreman","Vorarbeiter"],["co-worker","(Arbeits-)Kollege/Kollegin"],
+["white-collar","Angestellten-"],["blue-collar","Arbeiter-"],["dismiss","entlassen"],
+["lay off","vorübergehend entlassen, auf Kurzarbeit setzen"],["the dole (BE)","Arbeitslosenunterstützung (ugs., veraltend – «to be on the dole»)"],
+["jobseeker's allowance (BE)","Arbeitslosenunterstützung (heutiger offizieller GB-Begriff)"],["unemployment benefit (BE)","Arbeitslosenunterstützung (britisch, Einzahl)"],
+["unemployment benefits (AE)","Arbeitslosenunterstützung (allgemeiner/amerikanischer Begriff)"],
+["resign","kündigen"],["resignation","Kündigung (durch Arbeitnehmer:in)"],["regulation","Vorschrift"],
+["hazard","Gefahr, Risiko"],["harm","Schaden"],["reward (v)","belohnen"],["reward (n)","Belohnung"],
+["perk","Vergünstigung, freiwillige Leistung"],["distribute","verteilen"],["increase (v)","erhöhen"],
+["rise (n)","Gehaltserhöhung"],["share","Aktie"],["entrepreneur","Unternehmer"],
+["to avoid","vermeiden"],["to deny","bestreiten"],["to refuse","sich weigern"],["to feel like","Lust haben auf"],
+["to pretend","vortäuschen"],["tempt","verleiten"],["temptation","Versuchung"],["offer","anbieten"],
+["afford","sich leisten"],["to broadcast","senden"],["hypermarket","(sehr grosser) Verbrauchermarkt"],
+["close down","schliessen, zumachen"],["a price reduction","eine Preissenkung"],["economical","sparsam, günstig"],
+["charge","in Rechnung stellen, berechnen"],["go up","(Preise) steigen"],["drop","fallen"],
+["come to","betragen, sich belaufen auf"],["include","einschliessen, umfassen"],["reasonable","vernünftig, angemessen"],
+["excluding","exklusive, ohne"],["change purse (AE)","Frauengeldbörse"],["purchase (n)","Kauf, Erwerbung"],
+["purchase (v)","erwerben"],["refund","zurückzahlen"],["complaint","Reklamation, Beschwerde"],
+["compensate","entschädigen"],["compensation","Entschädigung"],["jewellery","Schmuck"],
+["take off","etw. ausziehen"],["do up","zumachen"],["undo","öffnen, aufmachen"],["latest","neueste"],
+["pattern","Muster"],["sleeve","Ärmel"],["sharp","schick, elegant"],["suit","passen"],
+["complain","sich beschweren"],["consideration","Rücksicht"],["response","Antwort"],["report","melden"],
+["We're here to tell you about …","Wir sind hier, um Ihnen etwas über … zu erzählen"],
+["unanimous","einstimmig"],["in particular","speziell"],["appropriate","passend"],["claim","fordern"],
+["to claim","behaupten, beanspruchen"],["convinced","überzeugt"],["dedicated","engagiert"],
+["intimidating","einschüchternd"],["satisfactory","zufriedenstellend"],["failure","Versagen"]
+];
+
+const ANTONYME = [
+["to employ","to fire / to sack / to dismiss"],["to hire","to fire / to lay off"],["temporary","permanent"],["compliment","insult"],
+["to borrow","to lend"],["floor","ceiling"],["to forbid","to allow"],["dark","bright"],
+["punishment","reward"],["to fail","to pass / to succeed"],["city centre","suburbs"],["success","failure"],
+["employer","employee"],["employed","unemployed / jobless / out of work"],["full-time","part-time"],["junior","senior"],
+["white-collar","blue-collar"],["expensive","cheap"],["dear","cheap"],["to raise (prices)","to lower"],["to put up (prices)","to lower"],
+["to go up","to go down / to drop"],["including","excluding"],["to buy","to sell"],["to purchase","to sell"],
+["open","closed / shut"],["to set up","to close down"],["tight","loose"],["large","small"],
+["fashionable","old-fashioned"],["the latest","old-fashioned"],["to put on","to take off"],
+["to do up","to undo"],["to zip up","to undo"],["poor (quality)","satisfactory / good"],
+["to reward","to punish"]
+];
+
+const SYNONYME = [
+["to sack","to fire / to dismiss / to lay off"],["salary","wage / pay"],["employment","job"],
+["to run (a company)","to manage"],["item","article"],["to respond","to reply / to answer"],
+["gadget","device"],["economical","thrifty"],["valuable","precious"],["to purchase","to buy"],
+["customer","client"],["colleague","co-worker"],["staff","personnel / workforce"],
+["contestant","candidate"],["entrepreneur","businessman / businesswoman"],["a refund","to pay back"],
+["to blend","to mix"],["smart","sharp / elegant"],["unemployed","jobless / out of work"],
+["spot","dot"],["to suit (steht dir)","to go with / to match"],
+["notice (BE)","resignation"],["harm","damage"],
+["to submit","to achieve"],["dismiss","to fire"],["employer","boss"],
+["shop (BE)","store (AE)"],["bookshop (BE)","bookstore (AE)"],["trolley (BE)","shopping cart (AE)"],
+["shop assistant (BE)","salesperson (AE)"],["carrier bag (BE)","shopping bag (AE)"],["zip (BE)","zipper (AE)"],
+["trousers (BE)","pants (AE)"],["pharmacy (BE)","drug store (AE)"],["waistcoat (BE)","vest (AE)"],
+["flexitime (BE)","flextime (AE)"],["biscuit (BE)","cookie (AE)"],
+["the dole / jobseeker's allowance (BE)","unemployment benefits (AE)"]
+];
+
+const VERBMUSTER = [
+["They refused ___ together.","work","to work","working"],
+["He offered ___ me to the airport.","drive","to drive","driving"],
+["I can't afford ___ a new car right now.","buy","to buy","buying"],
+["She agreed ___ me with my homework.","help","to help","helping"],
+["We expect ___ around 8 p.m.","arrive","to arrive","arriving"],
+["He pretended ___ sick.","be","to be","being"],
+["She promised ___ me if I get stuck.","help","to help","helping"],
+["He managed ___ the job on time.","finish","to finish","finishing"],
+["The salesman tempted me ___ too much money.","spend","to spend","spending"],
+["I would like ___ this jacket, please.","try on","to try on","trying on"],
+["He is good at ___ logical problems.","solve","solving","to solve"],
+["They keep ___ about the same thing.","argue","arguing","to argue"],
+["I like ___ at weekends.","cook","cooking","to cook"],
+["He always avoids ___ about his past.","talk","talking","to talk"],
+["The coach recommended ___ a break.","take","taking","to take"],
+["I suggest ___ a different method.","try","trying","to try"],
+["He admitted ___ on the test.","cheat","cheating","to cheat"],
+["They denied ___ the money.","steal","stealing","to steal"],
+["I feel like ___ a cupcake.","eat","eating","to eat"],
+["Can you imagine ___ there?","work","working","to work"],
+["Would you mind ___ the window?","close","closing","to close"],
+["We enjoy ___ together.","travel","travelling","to travel"]
+];
+
+const ERKLAEREN = [
+["bargain","something that is much cheaper than normal – you pay less than it is worth"],
+["blue-collar worker","a person who works physically, for example in a factory"],
+["white-collar worker","a person who works in an office"],
+["achievement","something difficult that you have done successfully; when you reach a goal"],
+["to tempt","to make somebody want to do something (often something they shouldn't)"],
+["gerund","the -ing form of a verb used like a noun, for example after enjoy, avoid or suggest"],
+["wardrobe","a large piece of furniture where you hang and keep your clothes"],
+["to enable","to make it possible for somebody to do something"],
+["to recommend","to tell somebody that something is good and they should do or try it"],
+["fate","the power that some people believe decides what happens in your life; destiny"],
+["entrepreneur","a person who starts and runs their own business"],
+["vacancy","a job in a company that is free and can be applied for"],
+["refund","money you get back when you return something to a shop"],
+["union","a group of workers who work together to fight for their rights"],
+["perk","an extra advantage you get from your job, for example a free phone"],
+["overtime","extra hours that you work after your normal working time"]
+];
+
+const GESCHICHTE = [
+["In | July, | Maxima | saw | a | **vacancy** | at | a | big | **hypermarket** | and | decided | **to submit** | an | application.",
+ "Im | Juli, | Maxima | sah | eine | **freie-Stelle** | bei | einem | grossen | **Verbraucher-Markt** | und | entschied | **einzureichen** | eine | Bewerbung."],
+["The | main | **requirement** | for | the | job: | friendly | service – | and | Maxima | is | **dedicated**.",
+ "Die | Haupt- | **Anforderung** | für | den | Job: | freundliche | Bedienung – | und | Maxima | ist | **engagiert**."],
+["The | boss, | a | young | **entrepreneur** | who | **manages** | the | store, | seemed | a | little | **intimidating** | at first.",
+ "Der | Chef, | ein | junger | **Unternehmer** | der | **leitet** | den | Laden, | schien | ein | wenig | **einschüchternd** | am-Anfang."],
+["But | his | **response** | was | friendly | and | full | of | **consideration**: | \"I | **offer** | you | the | job! | We | can | **afford** | a | new | **co-worker** – | our | **shares** | **went up**!\"",
+ "Aber | seine | **Antwort** | war | freundlich | und | voll | von | **Rücksicht**: | «Ich | **biete-an** | dir | den | Job! | Wir | können | **uns-leisten** | eine | neue | **Arbeits-Kollegin** – | unsere | **Aktien** | **stiegen**!»"],
+["\"The | pay | is | **reasonable** | and | **includes** | a | bonus – | **excluding** | overtime. | And | as | a | **perk** | you | get | a | staff | discount.\"",
+ "«Der | Lohn | ist | **angemessen** | und | **schliesst-ein** | einen | Bonus – | **exklusive** | Überstunden. | Und | als | eine | **Vergünstigung** | du | bekommst | einen | Personal- | Rabatt.»"],
+["\"We | have | **flexitime**; | most | of | us | **knock off** | at five. | The | **foreman** | helps | the | **blue-collar** | workers | in | the | warehouse, | the | **white-collar** | staff | work | in | the | office.\"",
+ "«Wir | haben | **gleitende-Arbeitszeit**; | die-meisten | von | uns | **machen-Feierabend** | um-fünf. | Der | **Vorarbeiter** | hilft | den | **Arbeiter**- | Arbeitern | in | dem | Lager-Haus, | das | **Angestellten**- | Personal | arbeitet | in | dem | Büro.»"],
+["\"One | **regulation** | is | important: | **appropriate** | **working** | clothes, | **to avoid** | any | **hazard** | or | **harm**.\"",
+ "«Eine | **Vorschrift** | ist | wichtig: | **passende** | **Arbeits-** | Kleider, | **zu-vermeiden** | jede | **Gefahr** | oder | **(jeden) Schaden**.»"],
+["\"**In particular**: | you | **take off** | your | **jewellery**, | you | **do up** | your | jacket | and | you | never | **undo** | it; | wide | **sleeves** | are | forbidden.\"",
+ "«**Speziell**: | du | **ziehst-aus** | deinen | **Schmuck**, | du | **machst-zu** | deine | Jacke | und | du | nie | **machst-auf** | sie; | weite | **Ärmel** | sind | verboten.»"],
+["Maxima | got | the | **latest** | uniform | with | a | blue | **pattern** – | it | **suited** | her, | really | **sharp**!",
+ "Maxima | bekam | die | **neueste** | Uniform | mit | einem | blauen | **Muster** – | sie | **passte** | ihr, | wirklich | **schick**!"],
+["One-day | a | TV | team | arrived: | \"**We're** | **here** | **to-tell** | **you** | **about** | the | **labour market** – | tonight | we | **broadcast** | a | **report** | about | summer | jobs.\"",
+ "Eines-Tages | ein | TV- | Team | kam-an: | «**Wir-sind** | **hier** | **zu-erzählen** | **Ihnen** | **über** | den | **Arbeits-Markt** – | heute-Abend | wir | **senden** | einen | **Bericht** | über | Sommer- | Jobs.»"],
+["\"Some | people | **claim** | that | you | **dismiss** | workers | or | **lay them off**.\" | – The | boss | **denied** | it: | \"Nobody | here | is | on | **the dole**, | nobody | needs | **jobseeker's allowance** | or | **unemployment benefits**!\"",
+ "«Manche | Leute | **behaupten**, | dass | ihr | **entlasst** | Arbeiter | oder | **vorübergehend-entlasst-sie**.» | – Der | Chef | **bestritt** | es: | «Niemand | hier | ist | auf | **Arbeitslosen-Unterstützung** (ugs.), | niemand | braucht | **Arbeitslosen-Unterstützung** (offiziell) | oder | **Arbeitslosen-Unterstützung** (allgemein)!»"],
+["\"The | management | was | **unanimous**: | we | **rewarded** | the | team, | we | **increased** | the | salaries – | everybody | got | a | **rise**, | and | we | **distribute** | part | of | the | profit.\"",
+ "«Die | Geschäftsleitung | war | **einstimmig**: | wir | **belohnten** | das | Team, | wir | **erhöhten** | die | Gehälter – | jeder | bekam | eine | **Gehalts-Erhöhung**, | und | wir | **verteilen** | (einen) Teil | von | dem | Gewinn.»"],
+["That | week | there-was | a | big | sale, | because | the | old | shop | next-door | **closed down**: | a | **price reduction** | on | everything!",
+ "Diese | Woche | da-war | ein | grosser | Ausverkauf, | weil | der | alte | Laden | nebenan | **schloss**: | eine | **Preis-Senkung** | auf | alles!"],
+["Prices | **dropped**; | a | smartwatch | now | **comes to** | only | 99 | francs, | and | they | don't | **charge** | for | delivery – | very | **economical**.",
+ "Preise | **fielen**; | eine | Smartwatch | jetzt | **beläuft-sich-auf** | nur | 99 | Franken, | und | sie | tun-nicht | **berechnen** | für | Lieferung – | sehr | **sparsam**."],
+["A | customer | felt | the | **temptation**: | \"Don't | **tempt** | me! | I | **feel like** | making | this | **purchase**, | but | my | **change purse** | is | empty – | I | **pretend** | I | see | nothing, | otherwise | I | can't | **refuse**!\"",
+ "Eine | Kundin | fühlte | die | **Versuchung**: | «Tu-nicht | **verleiten** | mich! | Ich | **habe-Lust-auf** | (das) Machen | (von) diesem | **Kauf**, | aber | meine | **Frauen-Geldbörse** | ist | leer – | ich | **täusche-vor** | ich | sehe | nichts, | sonst | ich | kann-nicht | **(mich) weigern**!»"],
+["Another | customer | had | a | **complaint**: | his | watch | was | not | **satisfactory** – | a | complete | **failure**.",
+ "Ein-anderer | Kunde | hatte | eine | **Reklamation**: | seine | Uhr | war | nicht | **zufriedenstellend** – | ein | komplettes | **Versagen**."],
+["Maxima | listened, | did | not | **complain** | about | the | extra | work, | and | **refunded** | the | money.",
+ "Maxima | hörte-zu, | tat | nicht | **sich-beschweren** | über | die | Extra- | Arbeit, | und | **zahlte-zurück** | das | Geld."],
+["\"We | **compensate** | every | customer – | our | **compensation** | shows | respect,\" | she | said, | **convinced**.",
+ "«Wir | **entschädigen** | jeden | Kunden – | unsere | **Entschädigung** | zeigt | Respekt,» | sie | sagte, | **überzeugt**."],
+["At | the | end | of | the | summer, | Maxima | **resigned** – | her | **resignation** | was | no | surprise: | school | was | starting!",
+ "An | dem | Ende | von | dem | Sommer, | Maxima | **kündigte** – | ihre | **Kündigung** | war | keine | Überraschung: | (die) Schule | war | (am) Anfangen!"]
+];
+
+window.WORDTEST_SETS = window.WORDTEST_SETS || [];
+window.WORDTEST_SETS.push({
+  id: "file8",
+  titel: "English File 8",
+  untertitel: "Arbeit, Einkaufen, Kleidung · Prüfung August 2026",
+  emoji: "💼",
+  vokabelHinweis: "Lernwörter aus Quizlet",
+  bekanntKey: "wordtest_bekannt",
+  vokabeln: VOKABELN,
+  antonyme: ANTONYME,
+  synonyme: SYNONYME,
+  verbmuster: VERBMUSTER,
+  erklaeren: ERKLAEREN,
+  freitext: true,
+  geschichte: GESCHICHTE,
+  audioPfad: "audio/file8/"
+});
+})();
