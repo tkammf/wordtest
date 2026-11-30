@@ -72,8 +72,8 @@
 <div class="wrap" id="app"></div>
 
 <!-- Lernsets: pro Prüfung eine Datei in sets/ und hier eine Zeile -->
-<script src="sets/01-file8.js?v=20261129"></script>
-<script src="sets/02-dez2026.js?v=20261129"></script>
+<script src="sets/01-file8.js?v=20261130"></script>
+<script src="sets/02-dez2026.js?v=20261130"></script>
 
 <script>
 "use strict";
@@ -132,6 +132,7 @@ function waehleSet(i) {
   merke("wordtest_set", S.id);
   bekannt = new Set();
   try { bekannt = new Set(JSON.parse(lies(S.bekanntKey) || "[]")); } catch (e) {}
+  if (S.pruefung) ladeKartei();
   zeigeMenu();
 }
 
@@ -142,6 +143,11 @@ function zeigeMenu() {
   endlos.laeuft = false;
   stopAudio();
   const k = [];
+  if (S.pruefung) {
+    const heuteOffen = KARTEI_ARTEN.filter(([a]) => S[a]).reduce((n, [a]) => { const st = karteiStand(a); return n + st.faellig.length + st.neuHeute.length; }, 0);
+    speichereKartei();
+    k.push(`<button class="zuletzt" onclick="zeigePlan()">🗓 Heute lernen <small>Tagesplan mit Lernkartei – ${heuteOffen ? heuteOffen + " Karten für heute" : "für heute alles erledigt ✓"}</small></button>`);
+  }
   k.push(`<button onclick="${S.gruppen ? "zeigeGruppen()" : "startSelbst('vokabeln')"}">📖 Vokabeln <small>Deutsch → Englisch, ${S.vokabeln.length} Wörter${S.gruppen ? ", nach Themen wählbar" : ""}</small></button>`);
   if (S.uebersetzen) k.push(`<button onclick="startSelbst('uebersetzen')">🌍 Übersetzen <small>Deutsch → Englisch, ${S.uebersetzen.length} Sätze – der grösste Punkteblock!</small></button>`);
   if (S.verbmuster) k.push(`<button onclick="startVerben()">⚙️ Verbmuster <small>Gerund oder Infinitiv? ${S.verbmuster.length} Sätze – der grösste Punkteblock!</small></button>`);
@@ -176,11 +182,12 @@ function resetBekannt() {
 
 function kopf(titel, offen, gesamt, resetFn) {
   const pct = Math.round(100 * (gesamt - offen) / gesamt);
-  const resetBtn = resetFn
+  const imPlan = !!(runde && runde.kartei);
+  const resetBtn = resetFn && !imPlan
     ? `<button onclick="${resetFn}" title="Neu starten" style="background:none;border:none;color:#fff;font-size:1.3em;padding:0 4px;line-height:1">↺</button>`
     : "";
   return `
-    <div class="top"><button onclick="zeigeMenu()">‹ Menü</button><span>${titel}</span>
+    <div class="top"><button onclick="${imPlan ? "zeigePlan()" : "zeigeMenu()"}">‹ ${imPlan ? "Plan" : "Menü"}</button><span>${titel}</span>
       <span style="display:flex;align-items:center;gap:8px">${resetBtn}${gesamt - offen}/${gesamt}</span></div>
     <div class="progress"><div style="width:${pct}%"></div></div>`;
 }
@@ -221,9 +228,10 @@ const MODI = {
   erklaeren:   { titel: "💬 Erklären",   frage: p => p[0], antwort: p => p[1], hinweis: "Erkläre auf Englisch – dann vergleichen" }
 };
 
-function startSelbst(art, daten, zurueck) {
+function startSelbst(art, daten, zurueck, mitKartei) {
   daten = daten || S[art];
-  runde = { art, daten, stapel: mischen(daten), gesamt: daten.length, fehler: 0, aufgedeckt: false, zurueck: zurueck || null };
+  runde = { art, daten, stapel: mitKartei ? daten.slice() : mischen(daten), gesamt: daten.length, fehler: 0, aufgedeckt: false,
+            zurueck: zurueck || null, kartei: !!mitKartei, gesehen: new Set() };
   zeigeSelbst();
 }
 
@@ -241,7 +249,7 @@ function zeigeSelbst() {
   app.innerHTML = kopf(m.titel, runde.stapel.length, runde.gesamt, "resetSelbst()") + `
     <div class="card">
       <div class="prompt${frage.length > 60 ? " lang" : ""}">${escapeHtml(frage)}</div>
-      <div class="hint">${m.hinweis}</div>
+      <div class="hint">${m.hinweis}${runde.kartei ? " · " + karteiEtikett(runde.art, p) : ""}</div>
       ${runde.aufgedeckt ? formatAntwort(m.antwort(p)) : ""}
     </div>
     ${runde.aufgedeckt
@@ -254,6 +262,7 @@ function zeigeSelbst() {
 
 function bewerte(richtig) {
   const p = runde.stapel.shift();
+  if (runde.kartei) karteiAntwort(runde.art, karteKey(runde.art, p), richtig);
   runde.aufgedeckt = false;
   if (!richtig) {
     runde.fehler++;
@@ -315,9 +324,9 @@ function verbenWeiter() {
 
 // ===================== SÄTZE KORRIGIEREN (Textfeld + Überprüfung) =====================
 // Aufgaben kommen aus S.fehler ([falsch, [richtig, …], Tipp]) oder werden aus den Verbmustern gebaut.
-function fehlerAufgaben() {
+function fehlerAufgaben(liste) {
   if (S.fehler) {
-    return S.fehler.map(f => ({ falsch: escapeHtml(f[0]), modelle: f[1], vorher: "", nachher: f[2] || "", kern: null }));
+    return (liste || S.fehler).map(f => ({ falsch: escapeHtml(f[0]), modelle: f[1], vorher: "", nachher: f[2] || "", kern: null, key: f[0] }));
   }
   return S.verbmuster.map(([satz, verb, richtig, falsch]) => ({
     falsch: satz.replace("___", `<u>${falsch}</u>`), modelle: [satz.replace("___", richtig)],
@@ -325,9 +334,10 @@ function fehlerAufgaben() {
   }));
 }
 
-function startSchreiben() {
-  const daten = fehlerAufgaben();
-  runde = { art: "schreiben", daten, stapel: mischen(daten), gesamt: daten.length, fehler: 0, geprueft: false, eingabe: "" };
+function startSchreiben(liste, mitKartei) {
+  const daten = fehlerAufgaben(liste);
+  runde = { art: "schreiben", daten, stapel: mitKartei ? daten.slice() : mischen(daten), gesamt: daten.length, fehler: 0, geprueft: false, eingabe: "",
+            zurueck: mitKartei ? "zeigePlan()" : null, kartei: !!mitKartei, gesehen: new Set() };
   zeigeSchreiben();
 }
 
@@ -348,6 +358,7 @@ function pruefeSchreiben() {
 
 function schreibenWeiter(richtig) {
   const item = runde.stapel.shift();
+  if (runde.kartei) karteiAntwort("fehler", item.key, richtig);
   if (!richtig) {
     runde.fehler++;
     runde.stapel.splice(Math.min(3, runde.stapel.length), 0, item);
@@ -473,6 +484,165 @@ Yours faithfully,
     ${runde.geprueft
       ? `<button class="btn neutral" onclick="freitextNeu()">🔁 Neu schreiben</button>`
       : `<button class="btn neutral" onclick="pruefeFreitext()">Überprüfen</button>`}`;
+}
+
+// ===================== LERNKARTEI: TAGESPLAN MIT WIEDERHOLUNG NACH ABSTAND =====================
+// Leitner-Kasten: Jede Karte wandert durch Kästen. Gewusst → ein Kasten weiter, und die nächste Wiederholung kommt
+// später. Nicht gewusst → zurück in Kasten 1, morgen wieder. So sieht man schwierige Karten oft und leichte selten.
+// Alle Zahlen stehen hier an einer Stelle.
+const KARTEI_PARAM = {
+  abstand: { 1: 1, 2: 3, 3: 7 },   // Tage bis zur nächsten Wiederholung, je Kasten
+  sitzt: 4,                        // ab diesem Kasten gilt die Karte als gelernt
+  startRichtig: 3,                 // neue Karte, die gleich gewusst wird, startet in diesem Kasten (Kontrolle erst nach einer Woche)
+  letzteNeu: 4,                    // neue Karten kommen bis so viele Tage vor der Prüfung, danach nur noch Wiederholung
+  vorsprung: 10,                   // 0 = jeden Tag gleich viele neue Karten; höher = mehr am Anfang, weniger am Schluss
+  wackelt: 2                       // bis zu diesem Kasten gilt eine Karte kurz vor der Prüfung noch als wackelig
+};
+const KEINE = 999999;              // «nie mehr fällig»
+const ZEIT_PRO_KARTE = { vokabeln: 8, erklaeren: 30, uebersetzen: 75, antonyme: 6, synonyme: 6, fehler: 60 };   // Sekunden, Schätzung
+const KARTEI_ARTEN = [
+  ["vokabeln", "📖 Vokabeln"], ["erklaeren", "💬 Erklären"], ["uebersetzen", "🌍 Übersetzen"],
+  ["antonyme", "↔️ Antonyme"], ["synonyme", "🔗 Synonyme"], ["fehler", "✍️ Sätze korrigieren"]
+];
+const RUNDE = { vokabeln: 25, antonyme: 25, synonyme: 25, erklaeren: 12, uebersetzen: 8, fehler: 10 };   // Karten pro Runde
+let kartei = null;
+let TEST_TAG = null;   // nur für Tests: künstliches Datum
+
+function heuteNr() {
+  if (TEST_TAG !== null) return TEST_TAG;
+  const d = new Date();
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+}
+function isoZuNr(iso) {
+  const [j, m, t] = iso.split("-").map(Number);
+  return Math.floor(Date.UTC(j, m - 1, t) / 86400000);
+}
+function datumKurz(nr) {
+  const d = new Date(nr * 86400000);
+  return ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getUTCDay()] + " " + d.getUTCDate() + "." + (d.getUTCMonth() + 1) + ".";
+}
+
+function ladeKartei() {
+  kartei = null;
+  try { kartei = JSON.parse(lies("wordtest_kartei_" + S.id) || "null"); } catch (e) {}
+  if (!kartei || typeof kartei !== "object") kartei = {};
+  kartei.k = kartei.k || {};     // Art → Karte → [Kasten, fällig am Tag]
+  kartei.q = kartei.q || {};     // Art → [Tag, neue Karten für diesen Tag, davon schon begonnen]
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(kartei.pruefungManuell || "")) delete kartei.pruefungManuell;
+  delete kartei.pruefung;       // alte Fassung: das Datum kommt aus dem Lernset
+}
+function pruefungIso() { return kartei.pruefungManuell || S.pruefung; }
+function speichereKartei() { merke("wordtest_kartei_" + S.id, JSON.stringify(kartei)); }
+
+function karteKey(art, p) { return art === "fehler" ? p[0] : p[0] + "|" + p[1]; }
+
+function karteiStand(art) {
+  const P = KARTEI_PARAM, heute = heuteNr(), st = kartei.k[art] || {};
+  const alle = [], schon = new Set();
+  S[art].forEach(p => { const k = karteKey(art, p); if (!schon.has(k)) { schon.add(k); alle.push(p); } });
+  const faellig = [], neu = [], kasten = new Array(P.sitzt + 1).fill(0);   // 0 = noch nie gesehen
+  alle.forEach(p => {
+    const e = st[karteKey(art, p)];
+    if (!e) { neu.push(p); kasten[0]++; }
+    else { kasten[e[0]]++; if (e[0] < P.sitzt && e[1] <= heute) faellig.push(p); }
+  });
+  // Neue Karten für heute: einmal pro Tag berechnet. Alles Neue ist spätestens «letzteNeu» Tage vor der Prüfung angeschaut.
+  let q = kartei.q[art];
+  if (!q || q[0] !== heute) {
+    const n = Math.max(1, isoZuNr(pruefungIso()) - P.letzteNeu - heute + 1);       // Tage mit neuen Karten, heute eingeschlossen
+    const anteil = (n + P.vorsprung) / (n * (n + 1) / 2 + n * P.vorsprung);       // heutiger Anteil am Rest
+    q = kartei.q[art] = [heute, Math.min(Math.ceil(neu.length * anteil), art === "vokabeln" ? 60 : 15), 0];
+  }
+  const neuHeute = neu.slice(0, Math.max(0, q[1] - q[2]));
+  return { alle, faellig, neu, neuHeute, kasten };
+}
+
+function karteiEtikett(art, p) {
+  const e = (kartei.k[art] || {})[karteKey(art, p)];
+  return e ? "Kasten " + e[0] : "🆕 neu";
+}
+
+function karteiAntwort(art, key, richtig) {
+  if (runde.gesehen.has(key)) return;          // pro Tag zählt nur die erste Antwort
+  runde.gesehen.add(key);
+  const P = KARTEI_PARAM, heute = heuteNr(), E = isoZuNr(pruefungIso());
+  const st = kartei.k[art] = kartei.k[art] || {};
+  const alt = st[key];
+  let kasten;
+  if (!alt) { kasten = richtig ? P.startRichtig : 1; if (kartei.q[art]) kartei.q[art][2]++; }
+  else kasten = richtig ? Math.min(P.sitzt, alt[0] + 1) : 1;
+  let faellig = kasten >= P.sitzt ? KEINE : heute + P.abstand[kasten];
+  // Was erst nach der Prüfung wieder dran wäre, entfällt – ausser die Karte wackelt noch:
+  // dann kommt sie einmal in den drei Tagen davor, auf die Tage verteilt.
+  if (kasten < P.sitzt && faellig >= E) {
+    if (kasten <= P.wackelt && heute < E - 1) {
+      let h = 0; for (let i = 0; i < key.length; i++) h += key.charCodeAt(i);
+      const ziel = E - 1 - (h % 3);
+      faellig = ziel > heute ? ziel : E - 1;
+    } else faellig = KEINE;
+  }
+  st[key] = [kasten, faellig];
+  speichereKartei();
+}
+
+function startPlan(art) {
+  const st = karteiStand(art);
+  speichereKartei();
+  const liste = mischen(st.faellig).concat(st.neuHeute).slice(0, RUNDE[art] || 20);
+  if (!liste.length) return;
+  if (art === "fehler") startSchreiben(liste, true);
+  else startSelbst(art, liste, "zeigePlan()", true);
+}
+
+function setzePruefung(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+  kartei.pruefungManuell = iso;
+  kartei.q = {};
+  speichereKartei();
+  zeigePlan();
+}
+
+function resetKartei() {
+  if (confirm("Die ganze Lernkartei dieses Lernsets zurücksetzen? Alle Karten gelten dann wieder als neu.")) {
+    kartei.k = {}; kartei.q = {};
+    speichereKartei();
+    zeigePlan();
+  }
+}
+
+function zeigePlan() {
+  runde = null;
+  endlos.laeuft = false;
+  stopAudio();
+  const P = KARTEI_PARAM, E = isoZuNr(pruefungIso()), rest = E - heuteNr();
+  let offenHeute = 0, sekHeute = 0;
+  const zeilen = KARTEI_ARTEN.filter(([a]) => S[a]).map(([a, name]) => {
+    const st = karteiStand(a);
+    const n = st.faellig.length, m = st.neuHeute.length, gesamt = st.alle.length;
+    const min = Math.max(1, Math.round((n + m) * ZEIT_PRO_KARTE[a] * 1.25 / 60));    // + etwa ein Viertel für Wiederholungen in der Runde
+    offenHeute += n + m; sekHeute += (n + m) * ZEIT_PRO_KARTE[a] * 1.25;
+    const fertig = n + m === 0;
+    return `<button ${fertig ? "disabled style='opacity:.6'" : ""} onclick="startPlan('${a}')">${name}${fertig ? " ✓" : ""}
+      <small>${fertig ? "für heute erledigt" : `${n} wiederholen · ${m} neu · ca. ${min} Min`} — ${gesamt - st.kasten[0]} von ${gesamt} begonnen, ${st.kasten[P.sitzt]} sitzen</small></button>`;
+  });
+  speichereKartei();
+  const wann = rest > 1 ? `noch ${rest} Tage` : rest === 1 ? "morgen!" : rest === 0 ? "heute!" : "vorbei";
+  const abst = Object.keys(P.abstand).map(k => P.abstand[k]);
+  app.innerHTML = `
+    <div class="top"><button onclick="zeigeMenu()">‹ Menü</button><span>🗓 Heute lernen</span><span></span></div>
+    <p class="sub" style="margin-top:10px">Prüfung am
+      <input type="date" value="${pruefungIso()}" onchange="setzePruefung(this.value)"
+        style="font:inherit;border:none;border-radius:8px;padding:3px 6px"> · ${wann}</p>
+    <p class="sub" style="margin-top:-8px">${offenHeute ? `Heute: ${offenHeute} Karten, ca. ${Math.max(1, Math.round(sekHeute / 60))} Minuten` : "Heute ist alles erledigt ✓"}</p>
+    <div class="menu">${zeilen.join("")}
+      ${S.geschichte ? `<button onclick="startEndlos()">🎧 Nebenbei: Geschichte hören <small>Dauerschleife – jeden Tag ein paar Minuten</small></button>` : ""}
+    </div>
+    <p class="sub" style="margin-top:10px;font-size:.85em;opacity:.85">Neue Karten kommen bis ${datumKurz(E - P.letzteNeu)}, danach wird nur noch wiederholt.</p>
+    <p class="sub" style="margin-top:16px">${offenHeute ? "Von oben nach unten – oder das, worauf du Lust hast. Du kannst jederzeit aufhören: Was du beantwortet hast, ist gespeichert." : "🎉 Für heute bist du fertig. Morgen geht es weiter."}</p>
+    <p class="sub" style="font-size:.8em;opacity:.8">ℹ️ Nicht gewusst: die Karte kommt nach ${abst.join(", dann nach ")} Tagen wieder.
+      Gleich gewusst: erst nach ${P.abstand[P.startRichtig]} Tagen zur Kontrolle. So siehst du schwierige Wörter oft und leichte selten.</p>
+    <button class="btn" style="text-align:center;font-size:.9em;opacity:.8" onclick="resetKartei()">🔄 Lernkartei zurücksetzen</button>`;
+  window.scrollTo(0, 0);
 }
 
 // ===================== GESCHICHTE (Birkenbihl) =====================
@@ -648,8 +818,10 @@ function zeigeErgebnis() {
       <div class="prompt">Runde geschafft!</div>
       <div class="result-note">${note}</div>
     </div>
-    <button class="btn neutral" onclick="nochmal()">🔁 Nochmal</button>
-    ${runde.zurueck ? `<button class="btn" onclick="${runde.zurueck}">‹ Anderes Thema wählen</button>` : ""}
+    ${runde.kartei
+      ? `<button class="btn neutral" onclick="zeigePlan()">‹ Zurück zum Tagesplan</button>`
+      : `<button class="btn neutral" onclick="nochmal()">🔁 Nochmal</button>
+         ${runde.zurueck ? `<button class="btn" onclick="${runde.zurueck}">‹ Anderes Thema wählen</button>` : ""}`}
     <button class="btn" onclick="zeigeMenu()">‹ Zurück zum Menü</button>`;
 }
 

@@ -280,6 +280,7 @@ window.WORDTEST_SETS.push({
   emoji: "🍳",
   vokabelHinweis: "Wörter aus Quizlet",
   bekanntKey: "wordtest_bekannt_dez2026",
+  pruefung: "2026-12-14",   // Annahme vom 30.11.2026 («in zwei Wochen»); in der App im Tagesplan änderbar
   gruppen: GRUPPEN,
   vokabeln: VOKABELN,
   uebersetzen: UEBERSETZEN,
