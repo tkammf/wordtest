@@ -272,6 +272,30 @@ const GESCHICHTE = [
 ["\"And | a | **comfortable** | kitchen, | a | good | **cook** | and | a | **remote control** | for | the | camera | are | not | **useless** | **either**!\"", "«Und | eine | **bequeme** | Küche, | ein | guter | **Koch** | und | eine | **Fern-Bedienung** | für | die | Kamera | sind | nicht | **nutzlos** | **auch**!»"]
 ];
 
+// Fehlendes Wort einsetzen, ohne Hinweis: [Satz mit ___, [richtige Wörter, das erste ist die Musterlösung]]
+const LUECKEN = [
+["Be ___! The floor is wet, and you could slip.", ["careful", "cautious"]],
+["He never looks at the road when he drives. He is a very ___ driver.", ["careless", "dangerous", "reckless", "bad"]],
+["This chair isn't comfortable. It is really ___.", ["uncomfortable"]],
+["A phone without a battery is ___. You can't use it at all.", ["useless", "worthless", "dead"]],
+["He hates waiting. He is very ___ and keeps looking at his watch.", ["impatient"]],
+["He found 100 francs on the street today. He is really ___!", ["lucky", "fortunate"]],
+["The soup tastes very good. It is really ___.", ["delicious", "tasty", "wonderful"]],
+["Please ___ off your phone before the test starts.", ["switch", "turn"]],
+["It's too loud! Can you turn the music ___ a little?", ["down"]],
+["Before you go on holiday, ___ the TV from the socket.", ["unplug", "disconnect"]],
+["My phone is almost empty. Can you lend me a ___, please?", ["charger", "cable"]],
+["I'm afraid a ___ has deleted all my data.", ["virus", "hacker"]],
+["___ the potatoes in water for twenty minutes, then mash them.", ["boil", "cook"]],
+["Don't eat that meat! It is ___ and smells terrible.", ["off", "bad", "rotten", "spoiled", "spoilt"]],
+["This steak is too ___. I can't cut it.", ["tough", "hard", "frozen"]],
+["Put the ___ on the pot so that the water boils faster.", ["lid", "cover"]],
+["Can you ___ the table, please? Dinner is ready.", ["lay", "set"]],
+["Can you tell me ___ the station is?", ["where"]],
+["I wonder ___ it is possible to restore the file.", ["if", "whether"]],
+["I'd like to know ___ she is always late.", ["why"]]
+];
+
 window.WORDTEST_SETS = window.WORDTEST_SETS || [];
 window.WORDTEST_SETS.push({
   id: "dez2026",
@@ -288,6 +312,8 @@ window.WORDTEST_SETS.push({
   synonyme: SYNONYME,
   erklaeren: ERKLAEREN,
   fehler: FEHLER,
+  luecken: LUECKEN,
+  lueckenImPlan: false,   // erst nach Abnahme der Sätze auf true: dann steht die Übung im Tagesplan
   geschichte: GESCHICHTE,
   audioPfad: "audio/dez2026/"
 });

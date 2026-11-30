@@ -72,8 +72,8 @@
 <div class="wrap" id="app"></div>
 
 <!-- Lernsets: pro Prüfung eine Datei in sets/ und hier eine Zeile -->
-<script src="sets/01-file8.js?v=20261130"></script>
-<script src="sets/02-dez2026.js?v=20261130"></script>
+<script src="sets/01-file8.js?v=20261130b"></script>
+<script src="sets/02-dez2026.js?v=20261130b"></script>
 
 <script>
 "use strict";
@@ -144,7 +144,7 @@ function zeigeMenu() {
   stopAudio();
   const k = [];
   if (S.pruefung) {
-    const heuteOffen = KARTEI_ARTEN.filter(([a]) => S[a]).reduce((n, [a]) => { const st = karteiStand(a); return n + st.faellig.length + st.neuHeute.length; }, 0);
+    const heuteOffen = planArten().reduce((n, [a]) => { const st = karteiStand(a); return n + st.faellig.length + st.neuHeute.length; }, 0);
     speichereKartei();
     k.push(`<button class="zuletzt" onclick="zeigePlan()">🗓 Heute lernen <small>Tagesplan mit Lernkartei – ${heuteOffen ? heuteOffen + " Karten für heute" : "für heute alles erledigt ✓"}</small></button>`);
   }
@@ -156,6 +156,7 @@ function zeigeMenu() {
   if (S.antonyme) k.push(`<button onclick="startSelbst('antonyme')">↔️ Antonyme <small>Das Gegenteil nennen, ${S.antonyme.length} Paare</small></button>`);
   if (S.synonyme) k.push(`<button onclick="startSelbst('synonyme')">🔗 Synonyme <small>Bedeutungsähnliche Wörter finden, ${S.synonyme.length} Paare</small></button>`);
   if (S.erklaeren) k.push(`<button onclick="startSelbst('erklaeren')">💬 Erklären <small>«a person who …», ${S.erklaeren.length} Wörter</small></button>`);
+  if (S.luecken) k.push(`<button onclick="startLuecken()">✏️ Fehlendes Wort <small>Satz mit Lücke, das Wort eintippen – ${S.luecken.length} Sätze, neu</small></button>`);
   if (S.geschichte) {
     k.push(`<button onclick="startGeschichte()">📚 Geschichte <small>Birkenbihl: Wort unter Wort, Deutsch ein-/ausblendbar</small></button>`);
     k.push(`<button onclick="startEndlos()">🎧 Endlos hören <small>Die ganze Geschichte in Dauerschleife – zum Nebenbei-Hören</small></button>`);
@@ -405,6 +406,94 @@ function zeigeSchreiben() {
       : `<button class="btn neutral" onclick="pruefeSchreiben()">Überprüfen</button>`}`;
 }
 
+// ===================== FEHLENDES WORT (Lückensatz ohne Hinweis, getippt) =====================
+function startLuecken(liste, mitKartei) {
+  const daten = (liste || S.luecken).map(l => ({ satz: l[0], antworten: l[1], key: l[0] }));
+  runde = { art: "luecken", daten, stapel: mitKartei ? daten.slice() : mischen(daten), gesamt: daten.length, fehler: 0,
+            geprueft: false, eingabe: "", urteil: null, zurueck: mitKartei ? "zeigePlan()" : null, kartei: !!mitKartei, gesehen: new Set() };
+  zeigeLuecken();
+}
+
+function resetLuecken() {
+  runde.stapel = mischen(runde.daten);
+  runde.fehler = 0; runde.geprueft = false; runde.eingabe = ""; runde.urteil = null;
+  zeigeLuecken();
+}
+
+// Abstand zweier Wörter (Einfügen, Löschen, Ersetzen): erkennt Tippfehler
+function editAbstand(a, b) {
+  const d = [];
+  for (let i = 0; i <= a.length; i++) d[i] = [i];
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+// richtig = steht in der Liste; fast = Tippfehler in einem richtigen Wort; falsch = alles andere (auch leer)
+function urteilLuecke(eingabe, antworten) {
+  const e = normalisiere(eingabe), ok = antworten.map(normalisiere);
+  if (e && ok.includes(e)) return "richtig";
+  if (e && ok.some(a => a.length >= 4 && editAbstand(e, a) <= (a.length >= 8 ? 2 : 1))) return "fast";
+  return "falsch";
+}
+
+function pruefeLuecke() {
+  const inp = document.getElementById("luecke-eingabe");
+  runde.eingabe = inp ? inp.value : "";
+  runde.urteil = urteilLuecke(runde.eingabe, runde.stapel[0].antworten);
+  runde.geprueft = true;
+  zeigeLuecken();
+}
+
+function lueckenWeiter(richtig) {
+  const item = runde.stapel.shift();
+  if (runde.kartei) karteiAntwort("luecken", item.key, richtig);
+  if (!richtig) {
+    runde.fehler++;
+    runde.stapel.splice(Math.min(3, runde.stapel.length), 0, item);
+  }
+  runde.geprueft = false; runde.eingabe = ""; runde.urteil = null;
+  zeigeLuecken();
+}
+
+function zeigeLuecken() {
+  if (!runde.stapel.length) return zeigeErgebnis();
+  const a = runde.stapel[0], u = runde.urteil, fertig = runde.geprueft;
+  const teile = a.satz.split("___");
+  const gross = w => (teile[0].trim() === "" ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+  let mitte;
+  if (!fertig) mitte = `<span style="display:inline-block;min-width:4.5em;border-bottom:3px solid var(--bg1)">&nbsp;</span>`;
+  else if (u === "richtig") mitte = `<b style="color:var(--ok)">${escapeHtml(gross(runde.eingabe.trim()))}</b>`;
+  else mitte = `<b style="color:var(--bg1)">${escapeHtml(gross(a.antworten[0]))}</b>`;
+  const satz = escapeHtml(teile[0]) + mitte + escapeHtml(teile.slice(1).join("___"));
+  const andere = a.antworten.filter(w => normalisiere(w) !== normalisiere(runde.eingabe) && (u === "richtig" || w !== a.antworten[0]));
+  app.innerHTML = kopf("✏️ Fehlendes Wort", runde.stapel.length, runde.gesamt, "resetLuecken()") + `
+    <div class="card">
+      <div class="hint">Welches Wort fehlt?</div>
+      <div class="prompt lang" style="margin-top:8px;line-height:1.6">${satz}</div>
+      <input id="luecke-eingabe" type="text" value="${escapeHtml(runde.eingabe)}" ${fertig ? "disabled" : ""}
+        placeholder="Ein Wort eintippen …" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"
+        onkeydown="if (event.key === 'Enter') { event.preventDefault(); pruefeLuecke(); }"
+        style="width:100%;margin-top:16px;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:1.15em;font-family:inherit;text-align:center;box-sizing:border-box">
+      ${fertig ? `
+        <div class="feedback ${u === "richtig" ? "good" : "oops"}">
+          ${u === "richtig" ? "✓ Richtig!" : u === "fast" ? "Fast! Schau die Schreibweise nochmals an." : "✗ Gesucht war «" + escapeHtml(a.antworten[0]) + "»"}
+        </div>
+        ${andere.length ? `<div class="hint">${u === "richtig" ? "Auch passend" : "Auch möglich"}: ${escapeHtml(andere.join(", "))}</div>` : ""}
+      ` : ""}
+    </div>
+    ${!fertig ? `<button class="btn neutral" onclick="pruefeLuecke()">Überprüfen</button>`
+      : u === "richtig" ? `<button class="btn ok" onclick="lueckenWeiter(true)">Weiter ›</button>`
+      : `<div class="row">
+           <button class="btn bad" onclick="lueckenWeiter(false)">✗ Nochmal üben</button>
+           ${u === "falsch" ? `<button class="btn ok" onclick="lueckenWeiter(true)">✓ Mein Wort passt auch</button>` : ""}
+         </div>`}`;
+  const ein = document.getElementById("luecke-eingabe");
+  if (ein && !fertig) ein.focus();
+}
+
 // ===================== FREITEXT: BEWERBUNGSBRIEF (nur Lernset File 8) =====================
 function startFreitext() {
   runde = { art: "freitext", geprueft: false, eingabe: "" };
@@ -499,12 +588,14 @@ const KARTEI_PARAM = {
   wackelt: 2                       // bis zu diesem Kasten gilt eine Karte kurz vor der Prüfung noch als wackelig
 };
 const KEINE = 999999;              // «nie mehr fällig»
-const ZEIT_PRO_KARTE = { vokabeln: 8, erklaeren: 30, uebersetzen: 75, antonyme: 6, synonyme: 6, fehler: 60 };   // Sekunden, Schätzung
+const ZEIT_PRO_KARTE = { vokabeln: 8, erklaeren: 30, uebersetzen: 75, antonyme: 6, synonyme: 6, luecken: 20, fehler: 60 };   // Sekunden, Schätzung
 const KARTEI_ARTEN = [
   ["vokabeln", "📖 Vokabeln"], ["erklaeren", "💬 Erklären"], ["uebersetzen", "🌍 Übersetzen"],
-  ["antonyme", "↔️ Antonyme"], ["synonyme", "🔗 Synonyme"], ["fehler", "✍️ Sätze korrigieren"]
+  ["antonyme", "↔️ Antonyme"], ["synonyme", "🔗 Synonyme"], ["luecken", "✏️ Fehlendes Wort"], ["fehler", "✍️ Sätze korrigieren"]
 ];
-const RUNDE = { vokabeln: 25, antonyme: 25, synonyme: 25, erklaeren: 12, uebersetzen: 8, fehler: 10 };   // Karten pro Runde
+const RUNDE = { vokabeln: 25, antonyme: 25, synonyme: 25, erklaeren: 12, uebersetzen: 8, luecken: 12, fehler: 10 };   // Karten pro Runde
+// Welche Übungen im Tagesplan stehen (Lückensätze erst nach Abnahme: lueckenImPlan im Lernset)
+function planArten() { return KARTEI_ARTEN.filter(([a]) => S[a] && (a !== "luecken" || S.lueckenImPlan)); }
 let kartei = null;
 let TEST_TAG = null;   // nur für Tests: künstliches Datum
 
@@ -534,7 +625,7 @@ function ladeKartei() {
 function pruefungIso() { return kartei.pruefungManuell || S.pruefung; }
 function speichereKartei() { merke("wordtest_kartei_" + S.id, JSON.stringify(kartei)); }
 
-function karteKey(art, p) { return art === "fehler" ? p[0] : p[0] + "|" + p[1]; }
+function karteKey(art, p) { return (art === "fehler" || art === "luecken") ? p[0] : p[0] + "|" + p[1]; }
 
 function karteiStand(art) {
   const P = KARTEI_PARAM, heute = heuteNr(), st = kartei.k[art] || {};
@@ -591,6 +682,7 @@ function startPlan(art) {
   const liste = mischen(st.faellig).concat(st.neuHeute).slice(0, RUNDE[art] || 20);
   if (!liste.length) return;
   if (art === "fehler") startSchreiben(liste, true);
+  else if (art === "luecken") startLuecken(liste, true);
   else startSelbst(art, liste, "zeigePlan()", true);
 }
 
@@ -616,7 +708,7 @@ function zeigePlan() {
   stopAudio();
   const P = KARTEI_PARAM, E = isoZuNr(pruefungIso()), rest = E - heuteNr();
   let offenHeute = 0, sekHeute = 0;
-  const zeilen = KARTEI_ARTEN.filter(([a]) => S[a]).map(([a, name]) => {
+  const zeilen = planArten().map(([a, name]) => {
     const st = karteiStand(a);
     const n = st.faellig.length, m = st.neuHeute.length, gesamt = st.alle.length;
     const min = Math.max(1, Math.round((n + m) * ZEIT_PRO_KARTE[a] * 1.25 / 60));    // + etwa ein Viertel für Wiederholungen in der Runde
@@ -805,6 +897,7 @@ function zeigeGeschichte() {
 function nochmal() {
   if (runde.art === "verben") resetVerben();
   else if (runde.art === "schreiben") resetSchreiben();
+  else if (runde.art === "luecken") resetLuecken();
   else resetSelbst();
 }
 
