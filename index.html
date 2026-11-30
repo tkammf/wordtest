@@ -72,8 +72,8 @@
 <div class="wrap" id="app"></div>
 
 <!-- Lernsets: pro Prüfung eine Datei in sets/ und hier eine Zeile -->
-<script src="sets/01-file8.js?v=20261130b"></script>
-<script src="sets/02-dez2026.js?v=20261130b"></script>
+<script src="sets/01-file8.js?v=20261130c"></script>
+<script src="sets/02-dez2026.js?v=20261130c"></script>
 
 <script>
 "use strict";
@@ -151,7 +151,7 @@ function zeigeMenu() {
   k.push(`<button onclick="${S.gruppen ? "zeigeGruppen()" : "startSelbst('vokabeln')"}">📖 Vokabeln <small>Deutsch → Englisch, ${S.vokabeln.length} Wörter${S.gruppen ? ", nach Themen wählbar" : ""}</small></button>`);
   if (S.uebersetzen) k.push(`<button onclick="startSelbst('uebersetzen')">🌍 Übersetzen <small>Deutsch → Englisch, ${S.uebersetzen.length} Sätze – der grösste Punkteblock!</small></button>`);
   if (S.verbmuster) k.push(`<button onclick="startVerben()">⚙️ Verbmuster <small>Gerund oder Infinitiv? ${S.verbmuster.length} Sätze – der grösste Punkteblock!</small></button>`);
-  if (S.verbmuster || S.fehler) k.push(`<button onclick="startSchreiben()">✍️ Sätze korrigieren <small>Textfeld wie in der Prüfung – Fehler finden, tippen, überprüfen</small></button>`);
+  if (S.verbmuster || S.fehler) k.push(`<button onclick="startSchreiben()">✍️ Sätze korrigieren <small>${wortFehler() ? `Ein Satz hat einen Fehler – nur das richtige Wort eintippen, ${S.fehler.length} Sätze` : "Textfeld wie in der Prüfung – Fehler finden, tippen, überprüfen"}</small></button>`);
   if (S.freitext) k.push(`<button onclick="startFreitext()">📝 Freitext: Bewerbungsbrief <small>Wie die 10-Punkte-Aufgabe – frei schreiben, dann Checkliste + Musterlösung</small></button>`);
   if (S.antonyme) k.push(`<button onclick="startSelbst('antonyme')">↔️ Antonyme <small>Das Gegenteil nennen, ${S.antonyme.length} Paare</small></button>`);
   if (S.synonyme) k.push(`<button onclick="startSelbst('synonyme')">🔗 Synonyme <small>Bedeutungsähnliche Wörter finden, ${S.synonyme.length} Paare</small></button>`);
@@ -336,6 +336,7 @@ function fehlerAufgaben(liste) {
 }
 
 function startSchreiben(liste, mitKartei) {
+  if (wortFehler()) return startLuecken(liste, mitKartei, "korrektur");   // nur das richtige Wort eintippen
   const daten = fehlerAufgaben(liste);
   runde = { art: "schreiben", daten, stapel: mitKartei ? daten.slice() : mischen(daten), gesamt: daten.length, fehler: 0, geprueft: false, eingabe: "",
             zurueck: mitKartei ? "zeigePlan()" : null, kartei: !!mitKartei, gesehen: new Set() };
@@ -406,10 +407,19 @@ function zeigeSchreiben() {
       : `<button class="btn neutral" onclick="pruefeSchreiben()">Überprüfen</button>`}`;
 }
 
-// ===================== FEHLENDES WORT (Lückensatz ohne Hinweis, getippt) =====================
-function startLuecken(liste, mitKartei) {
-  const daten = (liste || S.luecken).map(l => ({ satz: l[0], antworten: l[1], key: l[0] }));
-  runde = { art: "luecken", daten, stapel: mitKartei ? daten.slice() : mischen(daten), gesamt: daten.length, fehler: 0,
+// ===================== FEHLENDES WORT und SÄTZE KORRIGIEREN (ein Wort eintippen) =====================
+// Zwei Übungen, eine Mechanik: Maxi tippt ein Wort, die App prüft sofort.
+//   luecken   = Satz mit Lücke, ohne Hinweis   (S.luecken: [Satz mit ___, [richtige Wörter]])
+//   korrektur = Satz mit einem falschen Wort   (S.fehler: [Satz, falsches Wort, [richtige Wörter], Tipp])
+function wortFehler() { return !!(S.fehler && S.fehler.length && typeof S.fehler[0][1] === "string"); }
+
+function startLuecken(liste, mitKartei, modus) {
+  modus = modus || "luecken";
+  const quelle = liste || (modus === "korrektur" ? S.fehler : S.luecken);
+  const daten = quelle.map(l => modus === "korrektur"
+    ? { satz: l[0], falsch: l[1], antworten: l[2], tipp: l[3] || "", key: l[0] }
+    : { satz: l[0], antworten: l[1], key: l[0] });
+  runde = { art: modus, daten, stapel: mitKartei ? daten.slice() : mischen(daten), gesamt: daten.length, fehler: 0,
             geprueft: false, eingabe: "", urteil: null, zurueck: mitKartei ? "zeigePlan()" : null, kartei: !!mitKartei, gesehen: new Set() };
   zeigeLuecken();
 }
@@ -449,7 +459,7 @@ function pruefeLuecke() {
 
 function lueckenWeiter(richtig) {
   const item = runde.stapel.shift();
-  if (runde.kartei) karteiAntwort("luecken", item.key, richtig);
+  if (runde.kartei) karteiAntwort(runde.art === "korrektur" ? "fehler" : "luecken", item.key, richtig);
   if (!richtig) {
     runde.fehler++;
     runde.stapel.splice(Math.min(3, runde.stapel.length), 0, item);
@@ -460,28 +470,32 @@ function lueckenWeiter(richtig) {
 
 function zeigeLuecken() {
   if (!runde.stapel.length) return zeigeErgebnis();
+  const korr = runde.art === "korrektur";
   const a = runde.stapel[0], u = runde.urteil, fertig = runde.geprueft;
-  const teile = a.satz.split("___");
-  const gross = w => (teile[0].trim() === "" ? w.charAt(0).toUpperCase() + w.slice(1) : w);
-  let mitte;
-  if (!fertig) mitte = `<span style="display:inline-block;min-width:4.5em;border-bottom:3px solid var(--bg1)">&nbsp;</span>`;
-  else if (u === "richtig") mitte = `<b style="color:var(--ok)">${escapeHtml(gross(runde.eingabe.trim()))}</b>`;
-  else mitte = `<b style="color:var(--bg1)">${escapeHtml(gross(a.antworten[0]))}</b>`;
-  const satz = escapeHtml(teile[0]) + mitte + escapeHtml(teile.slice(1).join("___"));
+  const grossBeginn = korr ? /^[A-ZÄÖÜ]/.test(a.falsch) : a.satz.split("___")[0].trim() === "";
+  const gr = w => (grossBeginn ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+  let vor, nach, mitte;
+  if (korr) { const i = a.satz.indexOf(a.falsch); vor = a.satz.slice(0, i); nach = a.satz.slice(i + a.falsch.length); }
+  else { const t = a.satz.split("___"); vor = t[0]; nach = t.slice(1).join("___"); }
+  if (!fertig) mitte = korr ? escapeHtml(a.falsch) : `<span style="display:inline-block;min-width:4.5em;border-bottom:3px solid var(--bg1)">&nbsp;</span>`;
+  else if (u === "richtig") mitte = `<b style="color:var(--ok)">${escapeHtml(gr(runde.eingabe.trim()))}</b>`;
+  else mitte = (korr ? `<s style="color:var(--bad)">${escapeHtml(a.falsch)}</s> ` : "") + `<b style="color:var(--bg1)">${escapeHtml(gr(a.antworten[0]))}</b>`;
+  const satz = escapeHtml(vor) + mitte + escapeHtml(nach);
   const andere = a.antworten.filter(w => normalisiere(w) !== normalisiere(runde.eingabe) && (u === "richtig" || w !== a.antworten[0]));
-  app.innerHTML = kopf("✏️ Fehlendes Wort", runde.stapel.length, runde.gesamt, "resetLuecken()") + `
+  const meldung = u === "richtig" ? "✓ Richtig!" : u === "fast" ? "Fast! Schau die Schreibweise nochmals an."
+    : korr ? "✗ Falsch war «" + a.falsch + "», richtig ist «" + a.antworten[0] + "»" : "✗ Gesucht war «" + a.antworten[0] + "»";
+  app.innerHTML = kopf(korr ? "✍️ Sätze korrigieren" : "✏️ Fehlendes Wort", runde.stapel.length, runde.gesamt, "resetLuecken()") + `
     <div class="card">
-      <div class="hint">Welches Wort fehlt?</div>
+      <div class="hint">${korr ? "Dieser Satz hat einen Fehler. Tippe das richtige Wort für den Fehler." : "Welches Wort fehlt?"}</div>
       <div class="prompt lang" style="margin-top:8px;line-height:1.6">${satz}</div>
       <input id="luecke-eingabe" type="text" value="${escapeHtml(runde.eingabe)}" ${fertig ? "disabled" : ""}
-        placeholder="Ein Wort eintippen …" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"
+        placeholder="${korr ? "Richtiges Wort …" : "Ein Wort eintippen …"}" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"
         onkeydown="if (event.key === 'Enter') { event.preventDefault(); pruefeLuecke(); }"
         style="width:100%;margin-top:16px;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:1.15em;font-family:inherit;text-align:center;box-sizing:border-box">
       ${fertig ? `
-        <div class="feedback ${u === "richtig" ? "good" : "oops"}">
-          ${u === "richtig" ? "✓ Richtig!" : u === "fast" ? "Fast! Schau die Schreibweise nochmals an." : "✗ Gesucht war «" + escapeHtml(a.antworten[0]) + "»"}
-        </div>
+        <div class="feedback ${u === "richtig" ? "good" : "oops"}">${escapeHtml(meldung)}</div>
         ${andere.length ? `<div class="hint">${u === "richtig" ? "Auch passend" : "Auch möglich"}: ${escapeHtml(andere.join(", "))}</div>` : ""}
+        ${korr && a.tipp ? `<div class="hint" style="margin-top:8px">💡 ${escapeHtml(a.tipp)}</div>` : ""}
       ` : ""}
     </div>
     ${!fertig ? `<button class="btn neutral" onclick="pruefeLuecke()">Überprüfen</button>`
@@ -588,14 +602,15 @@ const KARTEI_PARAM = {
   wackelt: 2                       // bis zu diesem Kasten gilt eine Karte kurz vor der Prüfung noch als wackelig
 };
 const KEINE = 999999;              // «nie mehr fällig»
-const ZEIT_PRO_KARTE = { vokabeln: 8, erklaeren: 30, uebersetzen: 75, antonyme: 6, synonyme: 6, luecken: 20, fehler: 60 };   // Sekunden, Schätzung
+const ZEIT_PRO_KARTE = { vokabeln: 8, erklaeren: 30, uebersetzen: 75, antonyme: 6, synonyme: 6, luecken: 20, fehler: 25 };   // Sekunden, Schätzung
 const KARTEI_ARTEN = [
-  ["vokabeln", "📖 Vokabeln"], ["erklaeren", "💬 Erklären"], ["uebersetzen", "🌍 Übersetzen"],
-  ["antonyme", "↔️ Antonyme"], ["synonyme", "🔗 Synonyme"], ["luecken", "✏️ Fehlendes Wort"], ["fehler", "✍️ Sätze korrigieren"]
+  ["vokabeln", "📖 Vokabeln"], ["uebersetzen", "🌍 Übersetzen"], ["erklaeren", "💬 Erklären"],
+  ["luecken", "✏️ Fehlendes Wort"], ["fehler", "✍️ Sätze korrigieren"],
+  ["antonyme", "↔️ Antonyme"], ["synonyme", "🔗 Synonyme"]
 ];
-const RUNDE = { vokabeln: 25, antonyme: 25, synonyme: 25, erklaeren: 12, uebersetzen: 8, luecken: 12, fehler: 10 };   // Karten pro Runde
-// Welche Übungen im Tagesplan stehen (Lückensätze erst nach Abnahme: lueckenImPlan im Lernset)
-function planArten() { return KARTEI_ARTEN.filter(([a]) => S[a] && (a !== "luecken" || S.lueckenImPlan)); }
+const RUNDE = { vokabeln: 25, antonyme: 25, synonyme: 25, erklaeren: 12, uebersetzen: 8, luecken: 12, fehler: 12 };   // Karten pro Runde
+// Welche Übungen im Tagesplan stehen (im Lernset: lueckenImPlan und planOhne; Ausgeschlossene bleiben frei übbar)
+function planArten() { return KARTEI_ARTEN.filter(([a]) => S[a] && (a !== "luecken" || S.lueckenImPlan) && !(S.planOhne || []).includes(a)); }
 let kartei = null;
 let TEST_TAG = null;   // nur für Tests: künstliches Datum
 
@@ -688,11 +703,12 @@ function startPlan(art) {
 
 function setzePruefung(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+  if (iso !== pruefungIso()) kartei.q = {};      // neues Datum: neue Karten neu auf die Tage verteilen
   kartei.pruefungManuell = iso;
-  kartei.q = {};
   speichereKartei();
   zeigePlan();
 }
+function bestaetigePruefung() { kartei.pruefungManuell = pruefungIso(); speichereKartei(); zeigePlan(); }
 
 function resetKartei() {
   if (confirm("Die ganze Lernkartei dieses Lernsets zurücksetzen? Alle Karten gelten dann wieder als neu.")) {
@@ -725,10 +741,13 @@ function zeigePlan() {
     <p class="sub" style="margin-top:10px">Prüfung am
       <input type="date" value="${pruefungIso()}" onchange="setzePruefung(this.value)"
         style="font:inherit;border:none;border-radius:8px;padding:3px 6px"> · ${wann}</p>
+    ${kartei.pruefungManuell ? "" : `<p class="sub" style="margin-top:-6px;font-size:.85em">📅 Das Datum ist eine Annahme. Stimmt es?
+      <button onclick="bestaetigePruefung()" style="font:inherit;background:#ffffff33;color:#fff;border:none;border-radius:8px;padding:3px 10px">Ja, stimmt</button> Sonst oben ändern.</p>`}
     <p class="sub" style="margin-top:-8px">${offenHeute ? `Heute: ${offenHeute} Karten, ca. ${Math.max(1, Math.round(sekHeute / 60))} Minuten` : "Heute ist alles erledigt ✓"}</p>
     <div class="menu">${zeilen.join("")}
       ${S.geschichte ? `<button onclick="startEndlos()">🎧 Nebenbei: Geschichte hören <small>Dauerschleife – jeden Tag ein paar Minuten</small></button>` : ""}
     </div>
+    ${(S.planOhne || []).length ? `<p class="sub" style="margin-top:10px;font-size:.85em;opacity:.85">Nicht im Plan, aber frei übbar im Menü: ${S.planOhne.map(a => (KARTEI_ARTEN.find(x => x[0] === a) || [a, a])[1]).join(", ")}.</p>` : ""}
     <p class="sub" style="margin-top:10px;font-size:.85em;opacity:.85">Neue Karten kommen bis ${datumKurz(E - P.letzteNeu)}, danach wird nur noch wiederholt.</p>
     <p class="sub" style="margin-top:16px">${offenHeute ? "Von oben nach unten – oder das, worauf du Lust hast. Du kannst jederzeit aufhören: Was du beantwortet hast, ist gespeichert." : "🎉 Für heute bist du fertig. Morgen geht es weiter."}</p>
     <p class="sub" style="font-size:.8em;opacity:.8">ℹ️ Nicht gewusst: die Karte kommt nach ${abst.join(", dann nach ")} Tagen wieder.
@@ -897,7 +916,7 @@ function zeigeGeschichte() {
 function nochmal() {
   if (runde.art === "verben") resetVerben();
   else if (runde.art === "schreiben") resetSchreiben();
-  else if (runde.art === "luecken") resetLuecken();
+  else if (runde.art === "luecken" || runde.art === "korrektur") resetLuecken();
   else resetSelbst();
 }
 

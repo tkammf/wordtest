@@ -195,7 +195,21 @@ const ERKLAEREN = [
 ["to record", "to save sounds or pictures with a camera or a microphone so that you can play them later"],
 ["keyboard", "the part of a computer with the keys that you use to type"],
 ["to crash", "when a computer or a program suddenly stops working"],
-["virus", "a harmful program that damages your computer or steals your data"]
+["virus", "a harmful program that damages your computer or steals your data"],
+["comfortable", "feeling soft and pleasant, so that you can relax, for example a chair or a bed"],
+["useless", "of no use; it does not help at all"],
+["fashionable", "popular at the moment, for example clothes that many people like to wear now"],
+["router", "a device that connects your computer or phone to the internet"],
+["memory stick", "a small device that you plug into a computer to store files"],
+["directory", "a place on a computer where you keep files together"],
+["frozen food", "food that is kept at a very low temperature so that it stays good for a long time"],
+["mince", "meat that has been cut into very small pieces by a machine"],
+["mustard", "a yellow or brown sauce with a strong taste that you eat with meat or sausages"],
+["frying pan", "a flat pan with a long handle that you use to fry food"],
+["mug", "a big cup with a handle that you use for hot drinks"],
+["barbecue", "a meal where you cook food outside over a fire"],
+["spicy", "with a strong, hot taste because of pepper or chilli"],
+["flavour", "the taste of a food or drink, for example vanilla or chocolate"]
 ];
 
 // [deutsch, englische Musterlösung]
@@ -219,30 +233,46 @@ const UEBERSETZEN = [
 ["Das Steak war zäh und fettig, aber der Obstsalat war wunderbar.", "The steak was tough and fatty, but the fruit salad was wonderful."],
 ["Steck den Drucker ein und schalte ihn ein, bevor du auf «Drucken» klickst.", "Plug in the printer and switch it on before you click on \"Print\"."],
 ["Was wäre, wenn wir Dosen und Gläser recyceln, statt sie wegzuwerfen?", "What if we recycled tins and jars instead of throwing them away?"],
-["Leitungswasser ist gesünder als Limonade, und es ist nützlich, immer eine Flasche dabeizuhaben.", "Tap water is healthier than lemonade, and it is useful to always have a bottle with you."]
+["Leitungswasser ist gesünder als Limonade, und es ist nützlich, immer eine Flasche dabeizuhaben.", "Tap water is healthier than lemonade, and it is useful to always have a bottle with you."],
+["Sei vorsichtig mit dem Messer! Du bist heute sehr unvorsichtig.", "Be careful with the knife! You are very careless today."],
+["Wir haben nicht genug Zutaten für dieses Rezept. Wir müssen noch Lebensmittel einkaufen.", "We haven't got enough ingredients for this recipe. We still have to buy some groceries."],
+["Mein Handy ist fast leer. Hast du ein Ladegerät, das ich ausleihen kann?", "My phone is almost empty. Do you have a charger that I can borrow?"],
+["Der Computer ist abgestürzt, und ich habe vergessen, die Datei zu speichern.", "The computer crashed, and I forgot to save the file."],
+["Das Fleisch war zäh und das Gemüse war nicht frisch. Es war widerlich.", "The meat was tough and the vegetables weren't fresh. It was disgusting."],
+["Ich möchte wissen, was in dieser Suppe ist. Ist es Knoblauch?", "I'd like to know what is in this soup. Is it garlic?"],
+["Er verbrachte den ganzen Abend damit, Kartoffeln zu schälen und Kohl zu schneiden.", "He spent the whole evening peeling potatoes and cutting cabbage."],
+["Schalte bitte den Fernseher aus und zieh den Stecker aus der Steckdose.", "Please switch off the TV and unplug it from the socket."],
+["Kannst du mir sagen, wie ich die Lautstärke leiser stellen kann?", "Can you tell me how I can turn the volume down?"],
+["Wenn du das Programm installieren willst, musst du zuerst das Virus entfernen.", "If you want to install the program, you must remove the virus first."]
 ];
 
-// [fehlerhafter Satz, [richtige Fassungen], Tipp]
+// Sätze korrigieren, nur das richtige Wort eintippen: [Satz mit einem Fehler, das falsche Wort, [richtige Wörter, das erste ist die Musterlösung], Tipp]
 const FEHLER = [
-["Can you tell me where is the socket?", ["Can you tell me where the socket is?"], "Indirekte Frage: Subjekt vor Verb, wie im Aussagesatz."],
-["Do you know if is it possible to restore the file?", ["Do you know if it is possible to restore the file?"], "Indirekte Frage: «it is», nicht «is it»."],
-["I wonder what does this button do.", ["I wonder what this button does."], "Indirekte Frage: kein do/does."],
-["I'd like to know what time does the film start.", ["I'd like to know what time the film starts."], "Indirekte Frage: kein do/does, Verb mit -s."],
-["She waited patient for the bus.", ["She waited patiently for the bus."], "Wie hat sie gewartet? → Adverb mit -ly."],
-["Please drive careful!", ["Please drive carefully!", "Please drive carefully"], "Wie fahren? → Adverb mit -ly."],
-["He was very luckily to win the game.", ["He was very lucky to win the game."], "Nach «be» steht das Adjektiv."],
-["This chair is very uncomfortably.", ["This chair is very uncomfortable."], "Nach «be» steht das Adjektiv."],
-["This soup tastes wonderfully.", ["This soup tastes wonderful."], "Nach taste, smell, look steht das Adjektiv."],
-["Unlucky, the computer crashed.", ["Unluckily, the computer crashed.", "Unfortunately, the computer crashed."], "Am Satzanfang als Kommentar: Adverb."],
-["The TV is too loud – please turn down it.", ["The TV is too loud – please turn it down.", "The TV is too loud - please turn it down."], "Phrasal Verb: das Pronomen steht in der Mitte."],
-["My phone is charged, so I plugged out it.", ["My phone is charged, so I unplugged it."], "ausstecken = unplug."],
-["Can you close the light, please?", ["Can you switch off the light, please?", "Can you turn off the light, please?", "Can you switch the light off, please?", "Can you turn the light off, please?"], "Licht ausschalten = switch off / turn off."],
-["I need some informations about this camera.", ["I need some information about this camera."], "information hat keine Mehrzahl."],
-["I don't like fatty meat, and my sister doesn't like it too.", ["I don't like fatty meat, and my sister doesn't like it either."], "Im verneinten Satz: either statt too."],
-["This old charger is useful – it doesn't work any more.", ["This old charger is useless – it doesn't work any more.", "This old charger is useless - it doesn't work any more."], "-ful = mit, -less = ohne Nutzen."],
-["I'm cooking the water for the tea.", ["I'm boiling the water for the tea."], "Wasser kochen = boil; cook = Essen zubereiten."],
-["My father is a very good cooker.", ["My father is a very good cook."], "cook = Koch; cooker = Herd."],
-["Can you give me the receipt for this cake?", ["Can you give me the recipe for this cake?"], "recipe = Kochrezept; receipt = Quittung."]
+["She waited patient for the bus.", "patient", ["patiently"], "Wie hat sie gewartet? → Adverb mit -ly: patiently."],
+["Please drive careful!", "careful", ["carefully"], "Wie fahren? → Adverb mit -ly: carefully."],
+["He was very luckily to win the game.", "luckily", ["lucky", "fortunate"], "Nach «be» steht das Adjektiv: lucky."],
+["This chair is very uncomfortably.", "uncomfortably", ["uncomfortable"], "Nach «be» steht das Adjektiv."],
+["This soup tastes wonderfully.", "wonderfully", ["wonderful", "delicious", "tasty", "good", "great"], "Nach taste, smell und look steht das Adjektiv."],
+["Unlucky, the computer crashed.", "Unlucky", ["unluckily", "unfortunately"], "Am Satzanfang als Kommentar zum ganzen Satz: Adverb."],
+["The TV is too loud – please turn it up.", "up", ["down", "off"], "Zu laut → leiser stellen: turn it down (oder off)."],
+["Can you close the light, please?", "close", ["switch off", "turn off"], "Licht ausschalten heisst switch off oder turn off."],
+["I need some informations about this camera.", "informations", ["information"], "information hat keine Mehrzahl."],
+["I don't like fatty meat, and my sister doesn't like it too.", "too", ["either"], "Im verneinten Satz steht either statt too."],
+["This old charger is useful – it doesn't work any more.", "useful", ["useless", "worthless"], "-ful = mit, -less = ohne Nutzen."],
+["I'm cooking the water for the tea.", "cooking", ["boiling", "heating"], "Wasser kochen = boil; cook = Essen zubereiten."],
+["My father is a very good cooker.", "cooker", ["cook", "chef"], "cook = Koch oder Köchin; cooker = Herd."],
+["Can you give me the receipt for this cake?", "receipt", ["recipe"], "recipe = Kochrezept; receipt = Quittung."],
+["The soup is very hot, so be careless.", "careless", ["careful", "cautious"], "careless = unvorsichtig; careful = vorsichtig."],
+["There is no fresh food, only leftover in the fridge.", "leftover", ["leftovers"], "leftovers = Reste, immer in der Mehrzahl."],
+["I prefer fatty meat because it has less fat.", "fatty", ["lean"], "lean = mager; fatty = fettig."],
+["The steak was tender, so I couldn't cut it.", "tender", ["tough", "hard"], "tender = zart; tough = zäh."],
+["She is very passion about music.", "passion", ["passionate"], "Nach «very» steht ein Adjektiv: passionate."],
+["This is Ben, a boy which I met on holiday.", "which", ["who", "whom"], "Für Personen steht who, nicht which."],
+["Violent is not a solution.", "Violent", ["violence"], "violent = gewalttätig (Adjektiv); violence = Gewalt (Nomen)."],
+["In America you can buy tinned tomatoes in every supermarket.", "tinned", ["canned"], "tinned ist britisch, canned amerikanisch."],
+["Please give me two slice of bread.", "slice", ["slices"], "Nach «two» steht die Mehrzahl: slices."],
+["Patience is more useful as luck.", "as", ["than"], "Nach dem Komparativ steht than."],
+["She is very hopeless about the future.", "hopeless", ["hopeful"], "hopeful = zuversichtlich; hopeless = hoffnungslos."]
 ];
 
 // Birkenbihl: englische und deutsche Zeile, Einheiten mit | getrennt, Lernwörter in **
@@ -293,7 +323,27 @@ const LUECKEN = [
 ["Can you ___ the table, please? Dinner is ready.", ["lay", "set"]],
 ["Can you tell me ___ the station is?", ["where"]],
 ["I wonder ___ it is possible to restore the file.", ["if", "whether"]],
-["I'd like to know ___ she is always late.", ["why"]]
+["I'd like to know ___ she is always late.", ["why"]],
+["Thank you for your ___. I know it was boring to wait for so long.", ["patience"]],
+["Everybody wears this style at the moment. It is very ___.", ["fashionable", "popular", "trendy"]],
+["I lost my keys and missed the bus. What an ___ day!", ["unlucky", "unfortunate", "awful"]],
+["Click on the ___ to see a list of options.", ["menu", "button", "icon"]],
+["You need a password to ___ your phone.", ["unlock", "open"]],
+["Plug the printer into the ___ and switch it on.", ["socket", "wall"]],
+["I can't hear the music. Please turn the ___ up.", ["volume"]],
+["He listens to music with ___ so that nobody else can hear it.", ["headphones", "earphones", "earbuds"]],
+["Don't forget to ___ up your files before you update the computer.", ["back"]],
+["Stir the sauce slowly and ___ the milk gradually.", ["add", "pour"]],
+["___ the lemon to get the juice.", ["squeeze", "press"]],
+["Use a ___ to carry the plates and cups to the table.", ["tray"]],
+["Mix the flour and the eggs, then ___ the cake in the oven for 40 minutes.", ["bake", "cook"]],
+["I'd like my steak well-done, please. I don't like it ___.", ["rare", "raw", "pink"]],
+["We had a ___ in the park: sandwiches, fruit and lemonade on a blanket.", ["picnic"]],
+["I'd like a glass of ___ water, please, not mineral water.", ["tap"]],
+["In Britain they say 'tin', in America they say '___'.", ["can"]],
+["Do you know ___ the film starts?", ["when"]],
+["I wonder ___ I can turn the volume down.", ["how"]],
+["I don't like coffee, and my brother doesn't like it ___.", ["either"]]
 ];
 
 window.WORDTEST_SETS = window.WORDTEST_SETS || [];
@@ -313,7 +363,8 @@ window.WORDTEST_SETS.push({
   erklaeren: ERKLAEREN,
   fehler: FEHLER,
   luecken: LUECKEN,
-  lueckenImPlan: false,   // erst nach Abnahme der Sätze auf true: dann steht die Übung im Tagesplan
+  lueckenImPlan: true,    // «Fehlendes Wort» steht im Tagesplan
+  planOhne: ["antonyme", "synonyme"],   // Fränzi 30.11.: gibt es wohl nicht mehr → nicht im Tagesplan, aber frei übbar
   geschichte: GESCHICHTE,
   audioPfad: "audio/dez2026/"
 });
