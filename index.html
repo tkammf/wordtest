@@ -664,7 +664,7 @@ function karteiStand(art) {
   alle.forEach(p => {
     const e = st[karteKey(art, p)];
     if (!e) { neu.push(p); kasten[0]++; }
-    else { kasten[e[0]]++; if (e[0] < P.sitzt && e[1] <= heute) faellig.push(p); }
+    else { kasten[Math.min(e[0], P.sitzt)]++; if (e[0] < P.sitzt && e[1] <= heute) faellig.push(p); }
   });
   // Neue Karten für heute: einmal pro Tag berechnet. Alles Neue ist spätestens «letzteNeu» Tage vor der Prüfung angeschaut.
   let q = kartei.q[art];
