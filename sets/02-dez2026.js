@@ -687,7 +687,8 @@ window.WORDTEST_SETS.push({
   emoji: "🍳",
   vokabelHinweis: "Wörter aus Quizlet",
   bekanntKey: "wordtest_bekannt_dez2026",
-  pruefung: "2026-12-14",   // Annahme vom 30.11.2026 («in zwei Wochen»); in der App im Tagesplan änderbar
+  pruefung: "2026-12-09",   // Fränzi, 1.12.2026: Test am Mi 9.12.; in der App im Tagesplan änderbar
+  pruefungAlt: ["2026-12-14"],   // frühere Annahme: auf Geräten, die sie gespeichert haben, gilt wieder die Vorgabe
   gruppen: GRUPPEN,
   vokabeln: VOKABELN,
   yellow: YELLOW,
@@ -700,7 +701,9 @@ window.WORDTEST_SETS.push({
   fehlerWortschatz: FEHLER_WORTSCHATZ,
   luecken: LUECKEN,
   lueckenImPlan: true,    // «Fehlendes Wort» steht im Tagesplan
-  planOhne: ["antonyme", "synonyme"],   // Fränzi 30.11.: gibt es wohl nicht mehr → nicht im Tagesplan, aber frei übbar
+  // Plan für den Test am 9.12. (nur acht Tage): Schwerpunkt Linking words. Alles andere bleibt im Menü frei übbar, nichts ist gelöscht.
+  planOhne: ["antonyme", "synonyme", "vokabeln"],   // Antonyme/Synonyme: Fränzi 30.11. «gibt es wohl nicht mehr»; Vokabeln: 1.12. wegen der kurzen Zeit
+  planBereich: { luecken: [40, 103], erklaeren: [0, 46] },   // Fehlendes Wort: nur die 63 Linking-words-Sätze; Erklären: die ersten 46 Wörter
   geschichte: GESCHICHTE,
   geschichten: [
     { titel: "Cooking Video (Wortschatz)", daten: GESCHICHTE, audioPfad: "audio/dez2026/" },

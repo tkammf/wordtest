@@ -73,8 +73,8 @@
 <div class="wrap" id="app"></div>
 
 <!-- Lernsets: pro Prüfung eine Datei in sets/ und hier eine Zeile -->
-<script src="sets/01-file8.js?v=20261201b"></script>
-<script src="sets/02-dez2026.js?v=20261201b"></script>
+<script src="sets/01-file8.js?v=20261201c"></script>
+<script src="sets/02-dez2026.js?v=20261201c"></script>
 
 <script>
 "use strict";
@@ -649,6 +649,7 @@ function ladeKartei() {
   kartei.q = kartei.q || {};     // Art → [Tag, neue Karten für diesen Tag, davon schon begonnen]
   if (!/^\d{4}-\d{2}-\d{2}$/.test(kartei.pruefungManuell || "")) delete kartei.pruefungManuell;
   delete kartei.pruefung;       // alte Fassung: das Datum kommt aus dem Lernset
+  if ((S.pruefungAlt || []).includes(kartei.pruefungManuell)) delete kartei.pruefungManuell;   // überholte Vorgabe: neue Vorgabe aus dem Lernset gilt
 }
 function pruefungIso() { return kartei.pruefungManuell || S.pruefung; }
 function speichereKartei() { merke("wordtest_kartei_" + S.id, JSON.stringify(kartei)); }
@@ -658,7 +659,8 @@ function karteKey(art, p) { return (art === "fehler" || art === "luecken") ? p[0
 function karteiStand(art) {
   const P = paramFuer(art), heute = heuteNr(), st = kartei.k[art] || {};
   const alle = [], schon = new Set();
-  S[art].forEach(p => { const k = karteKey(art, p); if (!schon.has(k)) { schon.add(k); alle.push(p); } });
+  const [von, bis] = (S.planBereich || {})[art] || [0, Infinity];      // Teilbereich einer Übung im Plan (Rest bleibt frei übbar)
+  S[art].slice(von, bis).forEach(p => { const k = karteKey(art, p); if (!schon.has(k)) { schon.add(k); alle.push(p); } });
   const faellig = [], neu = [], kasten = new Array(P.sitzt + 1).fill(0);   // 0 = noch nie gesehen
   alle.forEach(p => {
     const e = st[karteKey(art, p)];
@@ -761,6 +763,7 @@ function zeigePlan() {
       ${S.geschichte ? geschichteKnoepfe(true) : ""}
     </div>
     ${(S.planOhne || []).length ? `<p class="sub" style="margin-top:10px;font-size:.85em;opacity:.85">Nicht im Plan, aber frei übbar im Menü: ${S.planOhne.map(a => (KARTEI_ARTEN.find(x => x[0] === a) || [a, a])[1]).join(", ")}.</p>` : ""}
+    ${S.planBereich ? `<p class="sub" style="margin-top:10px;font-size:.85em;opacity:.85">Nur zum Teil im Plan: ${Object.keys(S.planBereich).map(a => { const [v, b] = S.planBereich[a], n = Math.min(b, S[a].length) - v; return ((KARTEI_ARTEN.find(x => x[0] === a) || [a, a])[1]) + " (" + n + " von " + S[a].length + ")"; }).join(", ")}.</p>` : ""}
     <p class="sub" style="margin-top:10px;font-size:.85em;opacity:.85">Neue Karten kommen bis ${datumKurz(E - P.letzteNeu)}, danach wird nur noch wiederholt.</p>
     <p class="sub" style="margin-top:16px">${offenHeute ? "Von oben nach unten – oder das, worauf du Lust hast. Du kannst jederzeit aufhören: Was du beantwortet hast, ist gespeichert." : "🎉 Für heute bist du fertig. Morgen geht es weiter."}</p>
     <p class="sub" style="font-size:.8em;opacity:.8">ℹ️ Nicht gewusst: die Karte kommt nach ${abst.join(", dann nach ")} Tagen wieder.
