@@ -73,8 +73,8 @@
 <div class="wrap" id="app"></div>
 
 <!-- Lernsets: pro Prüfung eine Datei in sets/ und hier eine Zeile -->
-<script src="sets/01-file8.js?v=20261201a"></script>
-<script src="sets/02-dez2026.js?v=20261201a"></script>
+<script src="sets/01-file8.js?v=20261201b"></script>
+<script src="sets/02-dez2026.js?v=20261201b"></script>
 
 <script>
 "use strict";
@@ -152,17 +152,16 @@ function zeigeMenu() {
   k.push(`<button onclick="${S.gruppen ? "zeigeGruppen()" : "startSelbst('vokabeln')"}">📖 Vokabeln <small>Deutsch → Englisch, ${S.vokabeln.length} Wörter${S.gruppen ? ", nach Themen wählbar" : ""}</small></button>`);
   if (S.yellow) k.push(`<button onclick="startSelbst('yellow')">🟨 Linking words <small>Yellow List: Deutsch → Englisch mit Beispielsatz, ${S.yellow.length} Einträge</small></button>`);
   if (S.uebersetzen) k.push(`<button onclick="startSelbst('uebersetzen')">🌍 Übersetzen <small>Deutsch → Englisch, ${S.uebersetzen.length} Sätze – der grösste Punkteblock!</small></button>`);
+  if (S.uebersetzenWortschatz) k.push(`<button onclick="startSelbst('uebersetzen', S.uebersetzenWortschatz)">🌍 Übersetzen – Wortschatz <small>Ältere Sätze zu den Quizlet-Wörtern, ${S.uebersetzenWortschatz.length} Sätze (nicht im Plan)</small></button>`);
   if (S.verbmuster) k.push(`<button onclick="startVerben()">⚙️ Verbmuster <small>Gerund oder Infinitiv? ${S.verbmuster.length} Sätze – der grösste Punkteblock!</small></button>`);
   if (S.verbmuster || S.fehler) k.push(`<button onclick="startSchreiben()">✍️ Sätze korrigieren <small>${wortFehler() ? `Ein Satz hat einen Fehler – nur das richtige Wort eintippen, ${S.fehler.length} Sätze` : "Textfeld wie in der Prüfung – Fehler finden, tippen, überprüfen"}</small></button>`);
+  if (S.fehlerWortschatz) k.push(`<button onclick="startLuecken(S.fehlerWortschatz, false, 'korrektur')">✍️ Sätze korrigieren – Wortschatz <small>Ältere Sätze zu Wortbildung und Wortschatz, ${S.fehlerWortschatz.length} Sätze (nicht im Plan)</small></button>`);
   if (S.freitext) k.push(`<button onclick="startFreitext()">📝 Freitext: Bewerbungsbrief <small>Wie die 10-Punkte-Aufgabe – frei schreiben, dann Checkliste + Musterlösung</small></button>`);
   if (S.antonyme) k.push(`<button onclick="startSelbst('antonyme')">↔️ Antonyme <small>Das Gegenteil nennen, ${S.antonyme.length} Paare</small></button>`);
   if (S.synonyme) k.push(`<button onclick="startSelbst('synonyme')">🔗 Synonyme <small>Bedeutungsähnliche Wörter finden, ${S.synonyme.length} Paare</small></button>`);
   if (S.erklaeren) k.push(`<button onclick="startSelbst('erklaeren')">💬 Erklären <small>«a person who …», ${S.erklaeren.length} Wörter</small></button>`);
-  if (S.luecken) k.push(`<button onclick="startLuecken()">✏️ Fehlendes Wort <small>Satz mit Lücke, das Wort eintippen – ${S.luecken.length} Sätze, neu</small></button>`);
-  if (S.geschichte) {
-    k.push(`<button onclick="startGeschichte()">📚 Geschichte <small>Birkenbihl: Wort unter Wort, Deutsch ein-/ausblendbar</small></button>`);
-    k.push(`<button onclick="startEndlos()">🎧 Endlos hören <small>Die ganze Geschichte in Dauerschleife – zum Nebenbei-Hören</small></button>`);
-  }
+  if (S.luecken) k.push(`<button onclick="startLuecken()">✏️ Fehlendes Wort <small>Satz mit Lücke, das Wort eintippen – ${S.luecken.length} Sätze</small></button>`);
+  if (S.geschichte) k.push(geschichteKnoepfe(false));
   app.innerHTML = `
     <div class="top"><button onclick="zeigeStart()">‹ Lernsets</button><span></span><span></span></div>
     <h1>${S.emoji || "🎯"} ${escapeHtml(S.titel)}</h1>
@@ -759,7 +758,7 @@ function zeigePlan() {
       <button onclick="bestaetigePruefung()" style="font:inherit;background:#ffffff33;color:#fff;border:none;border-radius:8px;padding:3px 10px">Ja, stimmt</button> Sonst oben ändern.</p>`}
     <p class="sub" style="margin-top:-8px">${offenHeute ? `Heute: ${offenHeute} Karten, ca. ${Math.max(1, Math.round(sekHeute / 60))} Minuten` : "Heute ist alles erledigt ✓"}</p>
     <div class="menu">${zeilen.join("")}
-      ${S.geschichte ? `<button onclick="startEndlos()">🎧 Nebenbei: Geschichte hören <small>Dauerschleife – jeden Tag ein paar Minuten</small></button>` : ""}
+      ${S.geschichte ? geschichteKnoepfe(true) : ""}
     </div>
     ${(S.planOhne || []).length ? `<p class="sub" style="margin-top:10px;font-size:.85em;opacity:.85">Nicht im Plan, aber frei übbar im Menü: ${S.planOhne.map(a => (KARTEI_ARTEN.find(x => x[0] === a) || [a, a])[1]).join(", ")}.</p>` : ""}
     <p class="sub" style="margin-top:10px;font-size:.85em;opacity:.85">Neue Karten kommen bis ${datumKurz(E - P.letzteNeu)}, danach wird nur noch wiederholt.</p>
@@ -817,10 +816,26 @@ function wechsleTempo() {
   runde && runde.art === "endlos" ? zeigeEndlos() : zeigeGeschichte();
 }
 
+// --- mehrere Geschichten pro Lernset (S.geschichten); S.geschichte und S.audioPfad zeigen auf die gewählte ---
+function waehleGeschichte(i) {
+  const g = (S.geschichten || [])[i || 0];
+  if (g) { S.geschichte = g.daten; S.audioPfad = g.audioPfad; }
+}
+function geschichteKnoepfe(imPlan) {
+  const mehr = S.geschichten && S.geschichten.length > 1;
+  const liste = mehr ? S.geschichten.map((g, i) => [g, i]) : [[{ titel: "" }, 0]];
+  if (imPlan) liste.reverse();     // im Plan zuerst die Geschichte zu den Linking words
+  const tx = g => (g.titel ? ": " + escapeHtml(g.titel) : "");
+  if (imPlan) return liste.map(([g, i]) => `<button onclick="startEndlos(${i})">🎧 Nebenbei: Geschichte hören${tx(g)} <small>Dauerschleife – jeden Tag ein paar Minuten</small></button>`).join("");
+  return liste.map(([g, i]) => `<button onclick="startGeschichte(${i})">📚 Geschichte${tx(g)} <small>Birkenbihl: Wort unter Wort, Deutsch ein-/ausblendbar</small></button>`).join("")
+    + liste.map(([g, i]) => `<button onclick="startEndlos(${i})">🎧 Endlos hören${tx(g)} <small>Die ganze Geschichte in Dauerschleife – zum Nebenbei-Hören</small></button>`).join("");
+}
+
 // --- Endlos-Hören (Dauerschleife) ---
 let endlos = { satz: 0, laeuft: false };
 
-function startEndlos() {
+function startEndlos(i) {
+  waehleGeschichte(i);
   runde = { art: "endlos" };
   endlos.satz = 0;
   endlos.laeuft = true;
@@ -875,7 +890,8 @@ function zeigeEndlos() {
     </div>`;
 }
 
-function startGeschichte() {
+function startGeschichte(i) {
+  waehleGeschichte(i);
   runde = { art: "geschichte" };
   geschichte.satz = 0;
   zeigeGeschichte();

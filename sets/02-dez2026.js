@@ -214,6 +214,39 @@ const ERKLAEREN = [
 
 // [deutsch, englische Musterlösung]
 const UEBERSETZEN = [
+["Obwohl er kein Geld hatte, bestellte er ein Pint Apfelwein.", "Although he had no money, he ordered a pint of cider."],
+["Sie gingen trotz des Regens aus.", "They went out in spite of the rain. / They went out despite the rain."],
+["Wegen des Regens mussten sie das Spiel verschieben.", "Due to the rain they had to postpone the match. / They had to postpone the match because of the rain."],
+["Er liebt Fleisch, während seine Frau Vegetarierin ist.", "He loves meat, whereas his wife is a vegetarian."],
+["Er war müde, wollte aber andererseits den Film sehen.", "He was tired, but on the other hand he wanted to see the film."],
+["Er gibt dir keinen Wein, es sei denn, du fragst danach.", "He won't give you any wine unless you ask."],
+["Ich nehme einen Regenschirm mit, falls es zu regnen beginnt.", "I'll take an umbrella, in case it starts to rain."],
+["Der Film war weder interessant noch lustig.", "The film was neither interesting nor amusing."],
+["Er stand um fünf Uhr auf, um pünktlich zu sein.", "He got up at five in order to be on time."],
+["Sobald er gegessen hatte, ging er zum Fussballplatz.", "As soon as he had eaten he went to the football ground."],
+["Nicht nur war sie die Erste, sie stellte auch einen neuen Rekord auf.", "Not only was she first, but she (also) set a new record."],
+["Obwohl das Fleisch zäh war, ass er alles.", "Although the meat was tough, he ate everything."],
+["Wegen des Computerabsturzes habe ich meine Datei verloren.", "Because of the computer crash I lost my file. / I lost my file because of the computer crash."],
+["Während sie die Kartoffeln schälte, kochte das Wasser.", "While she was peeling the potatoes, the water was boiling."],
+["Du musst das Programm installieren, sonst funktioniert die Anwendung nicht.", "You have to install the program, otherwise the application won't work. / You have to install the program, or else the application won't work."],
+["Er gibt dir keinen Kuchen, es sei denn, du hilfst beim Kochen.", "He won't give you any cake unless you help with the cooking."],
+["Ich habe die Datei gesichert, damit ich keine Daten verliere.", "I have backed up the file so that I don't lose any data."],
+["Sie nahm den Deckel ab, um die Suppe umzurühren.", "She took off the lid in order to stir the soup."],
+["Anstatt zu kochen, bestellte er eine Pizza.", "Instead of cooking, he ordered a pizza."],
+["Das Essen war kalt. Überdies war es widerlich.", "The food was cold. Moreover, it was disgusting."],
+["Sie ist sowohl vorsichtig als auch geduldig.", "She is both careful and patient. / She is careful as well as patient."],
+["Weder der Drucker noch der Router funktioniert.", "Neither the printer nor the router works."],
+["Nicht nur ist das Rezept einfach, es schmeckt auch köstlich.", "Not only is the recipe easy, but it also tastes delicious."],
+["Sobald das Wasser kocht, gibst du die Kartoffeln hinein.", "As soon as the water boils, you put in the potatoes. / As soon as the water boils, you add the potatoes."],
+["Rühre die Sauce um, bis sie dick wird.", "Stir the sauce until it gets thick. / Stir the sauce until it becomes thick."],
+["Immer wenn ich diese Suppe koche, mögen sie alle.", "Whenever I cook this soup, everybody likes it."],
+["Ich weiss nicht, ob die Datei gelöscht wurde oder gesichert ist.", "I don't know whether the file was deleted or backed up."],
+["Dank der Fernbedienung konnte er den Ton leiser stellen.", "Thanks to the remote control he could turn the volume down."],
+["Im Gegensatz zu seiner Schwester kocht er nie.", "Unlike his sister, he never cooks."],
+["Was mich betrifft: Ich trinke lieber Leitungswasser.", "As for me, I prefer tap water."]
+];
+// Ältere Wortschatzsätze zum Übersetzen: nicht im Tagesplan, im Menü frei übbar
+const UEBERSETZEN_WORTSCHATZ = [
 ["Kannst du mir sagen, wo die Fernbedienung ist? Ich möchte den Fernseher leiser stellen.", "Can you tell me where the remote control is? I'd like to turn the TV down."],
 ["Glücklicherweise hatte ich alle Dateien gesichert, bevor der Computer abstürzte.", "Luckily, I had backed up all my files before the computer crashed."],
 ["Vergiss nicht, das Ladegerät auszustecken und das Licht auszuschalten.", "Don't forget to unplug the charger and switch off the light."],
@@ -243,22 +276,44 @@ const UEBERSETZEN = [
 ["Er verbrachte den ganzen Abend damit, Kartoffeln zu schälen und Kohl zu schneiden.", "He spent the whole evening peeling potatoes and cutting cabbage."],
 ["Schalte bitte den Fernseher aus und zieh den Stecker aus der Steckdose.", "Please switch off the TV and unplug it from the socket."],
 ["Kannst du mir sagen, wie ich die Lautstärke leiser stellen kann?", "Can you tell me how I can turn the volume down?"],
-["Wenn du das Programm installieren willst, musst du zuerst das Virus entfernen.", "If you want to install the program, you must remove the virus first."],
-["Obwohl er kein Geld hatte, bestellte er ein Pint Apfelwein.", "Although he had no money, he ordered a pint of cider."],
-["Sie gingen trotz des Regens aus.", "They went out in spite of the rain. / They went out despite the rain."],
-["Wegen des Regens mussten sie das Spiel verschieben.", "Due to the rain they had to postpone the match. / They had to postpone the match because of the rain."],
-["Er liebt Fleisch, während seine Frau Vegetarierin ist.", "He loves meat, whereas his wife is a vegetarian."],
-["Er war müde, wollte aber andererseits den Film sehen.", "He was tired, but on the other hand he wanted to see the film."],
-["Er gibt dir keinen Wein, es sei denn, du fragst danach.", "He won't give you any wine unless you ask."],
-["Ich nehme einen Regenschirm mit, falls es zu regnen beginnt.", "I'll take an umbrella, in case it starts to rain."],
-["Der Film war weder interessant noch lustig.", "The film was neither interesting nor amusing."],
-["Er stand um fünf Uhr auf, um pünktlich zu sein.", "He got up at five in order to be on time."],
-["Sobald er gegessen hatte, ging er zum Fussballplatz.", "As soon as he had eaten he went to the football ground."],
-["Nicht nur war sie die Erste, sie stellte auch einen neuen Rekord auf.", "Not only was she first, but she (also) set a new record."]
+["Wenn du das Programm installieren willst, musst du zuerst das Virus entfernen.", "If you want to install the program, you must remove the virus first."]
 ];
 
 // Sätze korrigieren, nur das richtige Wort eintippen: [Satz mit einem Fehler, das falsche Wort, [richtige Wörter, das erste ist die Musterlösung], Tipp]
 const FEHLER = [
+["Despite he was ill, he went to school.", "Despite", ["although", "though"], "Despite steht vor einem Nomen oder einer -ing-Form. Vor einem ganzen Satz steht although."],
+["Because of he was ill, he stayed at home.", "Because of", ["because", "as", "since"], "Because of steht vor einem Nomen. Vor einem ganzen Satz steht because."],
+["In spite of it was raining, we went out.", "In spite of", ["although", "though"], "In spite of steht vor einem Nomen. Vor einem ganzen Satz steht although."],
+["He speaks neither English or French.", "or", ["nor"], "neither ... nor: Das Paar heisst immer neither und nor."],
+["I don't know that he's at home.", "that", ["if", "whether"], "Eine Ja-Nein-Frage im Nebensatz beginnt mit if oder whether."],
+["Unless you don't hurry, you'll miss the bus.", "Unless", ["if"], "Unless heisst schon «wenn nicht». Mit don't gehört if davor."],
+["He has lived here since five years.", "since", ["for"], "for + Zeitspanne (five years), since + Zeitpunkt (2020)."],
+["We've been waiting for 8 o'clock.", "for", ["since"], "since + Zeitpunkt (8 o'clock), for + Zeitspanne."],
+["During I was waiting, somebody took a picture of me.", "During", ["while"], "During steht vor einem Nomen, while vor einem Satz."],
+["While his holidays he worked in a factory.", "While", ["during"], "While steht vor einem Satz, during vor einem Nomen."],
+["He went home instead finishing the match.", "instead", ["instead of"], "instead of + -ing-Form."],
+["Beside French he studied Latin and Greek.", "Beside", ["besides"], "besides = ausserdem, zusätzlich zu. beside heisst «neben» im Raum."],
+["Everybody besides John had a glass.", "besides", ["except", "but"], "besides = zusätzlich zu. Für «alle ausser» steht except oder but."],
+["He came in with knocking.", "with", ["without"], "«ohne zu» heisst without + -ing-Form."],
+["Even I had no time, I helped him.", "Even", ["even though", "although", "though"], "Vor einem Satz steht even though (nicht even allein)."],
+["He was late every day, so that he lost his job.", "so that", ["so"], "so that = damit (Absicht). Für die Folge steht einfach so."],
+["She is both careful or patient.", "or", ["and"], "both ... and: Das Paar heisst immer both und and."],
+["I stayed at home, otherwise I was tired.", "otherwise", ["because", "as", "since"], "otherwise = sonst. Für einen Grund steht because."],
+["She was tired. That's because she went to bed early.", "because", ["why"], "That's why = deshalb (die Folge). because = weil (der Grund)."],
+["He has a car, however he never uses it.", "however", ["but", "although"], "however steht am Satzanfang oder zwischen Kommas. Zwischen zwei Teilsätzen steht but oder although."],
+["According my teacher, the test is easy.", "According", ["according to"], "according to = laut, nach: immer mit to."],
+["As for I, my brother prefers tap water.", "I", ["me"], "Nach as for steht me, nicht I."],
+["He studied hard so as he could get a good mark.", "as", ["that"], "so that = damit."],
+["She left early in order not missing the bus.", "missing", ["to miss"], "in order not to + Grundform: in order not to miss."],
+["He wants to win on any cost.", "on", ["at"], "at any cost = um jeden Preis."],
+["He is the exact opposite from his brother.", "from", ["of"], "the opposite of."],
+["This house is very different than ours.", "than", ["from", "to"], "different from (oder to), nicht than."],
+["We'll catch you sooner or after.", "after", ["later"], "sooner or later."],
+["Firstly I'm tired and second I'm not hungry.", "second", ["secondly"], "firstly, secondly: beide mit -ly."],
+["He lost his wallet several time.", "time", ["times"], "several times: Mehrzahl."]
+];
+// Ältere Wortschatzsätze zum Korrigieren: nicht im Tagesplan, im Menü frei übbar
+const FEHLER_WORTSCHATZ = [
 ["She waited patient for the bus.", "patient", ["patiently"], "Wie hat sie gewartet? → Adverb mit -ly: patiently."],
 ["Please drive careful!", "careful", ["carefully"], "Wie fahren? → Adverb mit -ly: carefully."],
 ["He was very luckily to win the game.", "luckily", ["lucky", "fortunate"], "Nach «be» steht das Adjektiv: lucky."],
@@ -283,23 +338,7 @@ const FEHLER = [
 ["In America you can buy tinned tomatoes in every supermarket.", "tinned", ["canned"], "tinned ist britisch, canned amerikanisch."],
 ["Please give me two slice of bread.", "slice", ["slices"], "Nach «two» steht die Mehrzahl: slices."],
 ["Patience is more useful as luck.", "as", ["than"], "Nach dem Komparativ steht than."],
-["She is very hopeless about the future.", "hopeless", ["hopeful"], "hopeful = zuversichtlich; hopeless = hoffnungslos."],
-["Despite he was ill, he went to school.", "Despite", ["although", "though"], "Despite steht vor einem Nomen oder einer -ing-Form. Vor einem ganzen Satz steht although."],
-["Because of he was ill, he stayed at home.", "Because of", ["because", "as", "since"], "Because of steht vor einem Nomen. Vor einem ganzen Satz steht because."],
-["In spite of it was raining, we went out.", "In spite of", ["although", "though"], "In spite of steht vor einem Nomen. Vor einem ganzen Satz steht although."],
-["He speaks neither English or French.", "or", ["nor"], "neither ... nor: Das Paar heisst immer neither und nor."],
-["I don't know that he's at home.", "that", ["if", "whether"], "Eine Ja-Nein-Frage im Nebensatz beginnt mit if oder whether."],
-["Unless you don't hurry, you'll miss the bus.", "Unless", ["if"], "Unless heisst schon «wenn nicht». Mit don't gehört if davor."],
-["He has lived here since five years.", "since", ["for"], "for + Zeitspanne (five years), since + Zeitpunkt (2020)."],
-["We've been waiting for 8 o'clock.", "for", ["since"], "since + Zeitpunkt (8 o'clock), for + Zeitspanne."],
-["During I was waiting, somebody took a picture of me.", "During", ["while"], "During steht vor einem Nomen, while vor einem Satz."],
-["While his holidays he worked in a factory.", "While", ["during"], "While steht vor einem Satz, during vor einem Nomen."],
-["He went home instead finishing the match.", "instead", ["instead of"], "instead of + -ing-Form."],
-["Beside French he studied Latin and Greek.", "Beside", ["besides"], "besides = ausserdem, zusätzlich zu. beside heisst «neben» im Raum."],
-["Everybody besides John had a glass.", "besides", ["except", "but"], "besides = zusätzlich zu. Für «alle ausser» steht except oder but."],
-["He came in with knocking.", "with", ["without"], "«ohne zu» heisst without + -ing-Form."],
-["Even I had no time, I helped him.", "Even", ["even though", "although", "though"], "Vor einem Satz steht even though (nicht even allein)."],
-["He was late every day, so that he lost his job.", "so that", ["so"], "so that = damit (Absicht). Für die Folge steht einfach so."]
+["She is very hopeless about the future.", "hopeless", ["hopeful"], "hopeful = zuversichtlich; hopeless = hoffnungslos."]
 ];
 
 // Birkenbihl: englische und deutsche Zeile, Einheiten mit | getrennt, Lernwörter in **
@@ -434,6 +473,35 @@ const LUECKEN = [
 ["I opened the door, ___ the dog attacked me.", ["whereupon"]],
 ["I bought the book. I didn't like the cover, ___.", ["though", "however"]],
 ["He has a lot of unusual pets, for ___ spiders and bees.", ["example", "instance"]]
+];
+
+// Zweite Geschichte «Class Trip» zu den Linking words der Yellow List (Birkenbihl, Ton in audio/dez2026lw/)
+const GESCHICHTE_LW = [
+["**At first** | nobody | wanted | to | get up | early, | **but** | the | teacher | said: | \"**Whether** | you | like | it | **or** | not, | the | train | leaves | at | seven.\"", "**Zuerst** | niemand | wollte | zu | aufstehen | früh, | **aber** | der | Lehrer | sagte: | «**Ob** | du | magst | es | **oder** | nicht, | der | Zug | fährt-ab | um | sieben.»"],
+["**Although** | it | was | raining, | the | class | went | to | the | station | **without** | taking | umbrellas.", "**Obwohl** | es | war | regnend, | die | Klasse | ging | zu | dem | Bahnhof | **ohne** | mitnehmend | Regenschirme."],
+["\"**In case** | it | gets | worse, | we'll | wait | in | the | café,\" | said | Mr Keller, | \"**provided that** | everybody | stays | together.\"", "«**Für-den-Fall,-dass** | es | wird | schlimmer, | wir-werden | warten | in | dem | Café,» | sagte | Herr-Keller, | «**vorausgesetzt,-dass** | alle | bleiben | zusammen.»"],
+["Mr Keller | looked | at | his | watch | **as if** | he | were | the | captain: | \"**On the one hand** | we | have | time, | **on the other hand** | the | boat | leaves | soon.\"", "Herr-Keller | schaute | auf | seine | Uhr | **als-ob** | er | wäre | der | Kapitän: | «**Einerseits** | wir | haben | Zeit, | **andererseits** | das | Boot | fährt-ab | bald.»"],
+["**During** | the | journey | Maxima | talked | to | her | friend | Lea, | **whereas** | the | boys | played | cards.", "**Während** | der | Reise | Maxima | sprach | zu | ihrer | Freundin | Lea, | **wohingegen** | die | Jungen | spielten | Karten."],
+["**While** | Lea | was | reading, | Maxima | looked | out | of | the | window | **until** | the | train | stopped.", "**Während** | Lea | war | lesend, | Maxima | schaute | hinaus | aus | dem | Fenster | **bis** | der | Zug | hielt."],
+["**Meanwhile** | the | conductor | explained | that | the | stop | would | take | ten | minutes | **because of** | a | signal | problem.", "**Unterdessen** | der | Schaffner | erklärte | dass | der | Halt | würde | dauern | zehn | Minuten | **wegen** | eines | Signal- | Problems."],
+["**As a result** | they | arrived | late, | **so** | they | had | to | hurry | **in order to** | catch | the | boat.", "**Als-Ergebnis** | sie | kamen-an | spät, | **also** | sie | mussten | zu | sich-beeilen | **um-zu** | erwischen | das | Boot."],
+["**As soon as** | they | were | on | board, | it | stopped | raining | and | the | sun | came out.", "**Sobald** | sie | waren | an | Bord, | es | hörte-auf | regnen | und | die | Sonne | kam-heraus."],
+["**Thanks to** | the | good | weather | they | could | sit | outside | **instead of** | staying | in | the | cabin.", "**Dank** | dem | guten | Wetter | sie | konnten | sitzen | draussen | **anstatt** | bleibend | in | der | Kabine."],
+["**Not only** | was | the | lake | beautiful, | **but** | the | mountains | **also** | looked | fantastic.", "**Nicht-nur** | war | der | See | schön, | **sondern** | die | Berge | **auch** | sahen-aus | fantastisch."],
+["**Unlike** | her | brother, | Maxima | had | never | been | there | **before**.", "**Anders-als** | ihr | Bruder, | Maxima | war | nie | gewesen | dort | **vorher**."],
+["**Apart from** | the | lake | there | were | old | towers, | **and above all** | a | famous | bridge.", "**Abgesehen-von** | dem | See | da | waren | alte | Türme, | **und vor-allem** | eine | berühmte | Brücke."],
+["**On top of this** | the | guide | told | them | funny | stories, | **for example** | about | a | ghost.", "**Darüber-hinaus** | der | Führer | erzählte | ihnen | lustige | Geschichten, | **zum-Beispiel** | über | einen | Geist."],
+["\"**According to** | the | legend,\" | he | said, | \"the | ghost | appears | **whenever** | somebody | crosses | the | bridge | at | night.\"", "«**Laut** | der | Legende,» | er | sagte, | «der | Geist | erscheint | **wann-immer** | jemand | überquert | die | Brücke | bei | Nacht.»"],
+["**Nevertheless** | nobody | was | afraid; | **on the contrary**, | everybody | wanted | to | try | it.", "**Trotzdem** | niemand | war | ängstlich; | **im-Gegenteil**, | alle | wollten | zu | versuchen | es."],
+["Lea | was | worried: | \"**Unless** | we | leave | now, | we'll | miss | the | last | boat.\"", "Lea | war | besorgt: | «**Es-sei-denn** | wir | gehen | jetzt, | wir-werden | verpassen | das | letzte | Boot.»"],
+["**Suddenly** | Maxima | noticed | that | her | ticket | was | missing. | **If only** | she | had | been | more | careful!", "**Plötzlich** | Maxima | bemerkte | dass | ihr | Ticket | war | fehlend. | **Wenn-nur** | sie | hätte | gewesen | mehr | vorsichtig!"],
+["**Either** | she | had | lost | it | on | the | train, | **or** | she | had | left | it | in | the | café.", "**Entweder** | sie | hatte | verloren | es | in | dem | Zug, | **oder** | sie | hatte | gelassen | es | in | dem | Café."],
+["**Neither** | Lea | **nor** | Mr Keller | could | help | her, | **whereupon** | she | started | to | cry.", "**Weder** | Lea | **noch** | Herr-Keller | konnte | helfen | ihr, | **worauf** | sie | begann | zu | weinen."],
+["**Finally** | the | guide | found | the | ticket | **by** | looking | under | a | chair; | **after all** | it | had | been | in | the | café.", "**Endlich** | der | Führer | fand | das | Ticket | **indem** | schauend | unter | einem | Stuhl; | **schliesslich** | es | war | gewesen | in | dem | Café."],
+["**Now that** | the | ticket | was | found, | they | could | relax. | **Both** | Maxima | **and** | Lea | ordered | ice cream.", "**Nun-da** | das | Ticket | war | gefunden, | sie | konnten | sich-entspannen. | **Beide** | Maxima | **und** | Lea | bestellten | Eis."],
+["**On the whole** | it | was | a | great | day. | **In my opinion** | it | was | the | best | trip | **so far**.", "**Im-Grossen-und-Ganzen** | es | war | ein | grossartiger | Tag. | **Meiner-Meinung-nach** | es | war | die | beste | Reise | **bisher**."],
+["**Nowadays** | many | schools | cancel | their | trips; | **in other words**, | this | class | was | very | lucky.", "**Heutzutage** | viele | Schulen | streichen | ihre | Reisen; | **mit-anderen-Worten**, | diese | Klasse | war | sehr | glücklich."],
+["**Sooner or later** | she | will | tell | her | parents | about | it, | **even if** | she | forgets | the | rain.", "**Früher-oder-später** | sie | wird | erzählen | ihren | Eltern | über | es, | **sogar-wenn** | sie | vergisst | den | Regen."]
 ];
 
 // Yellow List 1–8 (Fotos vom 1.12.2026), Linking words: [Deutsch, Englisch, Hinweis und Beispielsätze]
@@ -624,14 +692,20 @@ window.WORDTEST_SETS.push({
   vokabeln: VOKABELN,
   yellow: YELLOW,
   uebersetzen: UEBERSETZEN,
+  uebersetzenWortschatz: UEBERSETZEN_WORTSCHATZ,
   antonyme: ANTONYME,
   synonyme: SYNONYME,
   erklaeren: ERKLAEREN,
   fehler: FEHLER,
+  fehlerWortschatz: FEHLER_WORTSCHATZ,
   luecken: LUECKEN,
   lueckenImPlan: true,    // «Fehlendes Wort» steht im Tagesplan
   planOhne: ["antonyme", "synonyme"],   // Fränzi 30.11.: gibt es wohl nicht mehr → nicht im Tagesplan, aber frei übbar
   geschichte: GESCHICHTE,
+  geschichten: [
+    { titel: "Cooking Video (Wortschatz)", daten: GESCHICHTE, audioPfad: "audio/dez2026/" },
+    { titel: "Class Trip (Linking words)", daten: GESCHICHTE_LW, audioPfad: "audio/dez2026lw/" }
+  ],
   audioPfad: "audio/dez2026/"
 });
 })();
